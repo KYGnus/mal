@@ -3,6 +3,11 @@ import os
 import sys
 from . import colors
 import string
+import logging
+
+# Set up logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 # Returns the absolute path to yara rules relative to the main module
 def get_yara(path):
@@ -14,16 +19,38 @@ def get(malware, csv):
         "YARA RULES", " -------------------------------") + colors.DEFAULT))
     
     # Compile all your yara rules under namespaces
-    rules = yara.compile(filepaths={
-        'AntiVM/DB': get_yara('Antidebug_AntiVM_index.yar'),
-        'Crypto': get_yara('Crypto_index.yar'),
-        'CVE': get_yara('CVE_Rules_index.yar'),
-        'Exploit': get_yara('Exploit-Kits_index.yar'),
-        'Document': get_yara('Malicious_Documents_index.yar'),
-        'Malware': get_yara('malware_index.yar'),
-        'Packers': get_yara('Packers_index.yar'),
-        'Webshell': get_yara('Webshells_index.yar')
-    })
+    rule_files = {
+        'AntiVM/DB': 'Antidebug_AntiVM_index.yar',
+        'Crypto': 'Crypto_index.yar',
+        'CVE': 'CVE_Rules_index.yar',
+        'Exploit': 'Exploit-Kits_index.yar',
+        'Document': 'Malicious_Documents_index.yar',
+        'Malware': 'malware_index.yar',
+        'Packers': 'Packers_index.yar',
+        'Webshell': 'Webshells_index.yar'
+    }
+
+    valid_rule_paths = {}
+    for namespace, filename in rule_files.items():
+        rule_path = get_yara(filename)
+        if os.path.exists(rule_path):
+            valid_rule_paths[namespace] = rule_path
+        else:
+            logger.warning(f"YARA rule file not found: {rule_path}. Skipping {namespace} rules.")
+
+    if not valid_rule_paths:
+        logger.error("No valid YARA rule files found. Skipping YARA analysis.")
+        csv.write("n_yara_rules,0")
+        print((colors.RED + "[X] No YARA rules available" + colors.DEFAULT))
+        return
+
+    try:
+        rules = yara.compile(filepaths=valid_rule_paths)
+    except yara.Error as e:
+        logger.error(f"Failed to compile YARA rules: {str(e)}")
+        csv.write("n_yara_rules,0")
+        print((colors.RED + "[X] Failed to compile YARA rules: " + str(e) + colors.DEFAULT))
+        return
 
     strings_list = []
     format_str = "{:<35} {:<15} {:<12}"
@@ -57,7 +84,6 @@ def get(malware, csv):
                     matched_str = matched_bytes.decode('utf-8', errors='replace')
                     strings_list.append(matched_str)
 
-
                 print((colors.WHITE + "\tStrings:"))
                 non_printable_count = 0
                 for unique_str in sorted(set(strings_list)):
@@ -77,7 +103,7 @@ def get(malware, csv):
 
             print("\n")
         
-        csv.write(str(len(matches)))
+        csv.write(f"n_yara_rules,{len(matches)}")
     else:
         print((colors.RED + "[X] No matches found" + colors.DEFAULT))
-        csv.write("0")
+        csv.write("n_yara_rules,0")

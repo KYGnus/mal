@@ -684,6 +684,7 @@ class MalwareAnalyzer:
             "/usr/local/share/capa/rules",
             "/opt/capa/rules",
             "/usr/share/capa/rules",
+            "./capa-rules",
             # Windows paths
             "C:\\Program Files\\capa\\rules",
             "C:\\Tools\\capa\\rules",
@@ -1893,28 +1894,19 @@ class MalwareAnalyzer:
         </section>
 
         <!-- Pepper Analysis -->
-        <section class=" p-6 rounded-2xl shadow-md mb-6">
-            <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('pepper-section')">🌶️ Pepper Analysis</h2>
-            <p class="text-gray-400 mb-4 text-sm">Pepper is a static malware analyzer that extracts features from PE files for machine learning-based malware detection.</p>
-            <div id="pepper-section" class="transition-collapse">
-                <div id="pepper-results" class="mt-4"></div>
-            </div>
+         <section class=" p-6 rounded-2xl shadow-md mb-6">
+             <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('pepper-section')">🌶️ Pepper Analysis</h2>
+             <p class="text-gray-400 mb-4 text-sm">Pepper is a static malware analyzer that extracts features from PE files for machine learning-based malware detection.</p>
+             <div id="pepper-section" class="transition-collapse">
+                 <div id="pepper-results" class="mt-4"></div>
+             </div>
         </section>
 
         <!-- Pepper Text Output -->
         <section class=" p-6 rounded-2xl shadow-md mb-6">
-            <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('pepper-text-section')">📄 Pepper Raw Output</h2>
+            <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('pepper-text-section')">🌶️ Pepper Live Analysis</h2>
             <div id="pepper-text-section" class="transition-collapse">
                 <div id="pepper-text-output" class="mt-4"></div>
-            </div>
-        </section>
-
-        <!-- CAPA Results -->
-        <section class=" p-6 rounded-2xl shadow-md mb-6">
-            <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('capa-section')">🔍 CAPA Results</h2>
-            <p class="text-gray-400 mb-4 text-sm"> CAPA is a powerful and highly respected open-source tool used in malware analysis.</p>
-            <div id="capa-section" class="transition-collapse">
-                <div id="capa-results" class="mt-4"></div>
             </div>
         </section>
 
@@ -1927,14 +1919,7 @@ class MalwareAnalyzer:
             </div>
         </section>
 
-        <!-- Behavioral Analysis -->
-        <section class=" p-6 rounded-2xl shadow-md mb-6">
-            <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('behavioral-section')">🖥️ Behavioral Analysis</h2>
-            <p class="text-gray-400 mb-4 text-sm">Analysis of malware behavior through dynamic execution monitoring, including process activity, network connections, and system changes.</p>
-            <div id="behavioral-section" class="transition-collapse">
-                <div id="behavioral-results" class="mt-4"></div>
-            </div>
-        </section>
+
 
         <!-- Footer -->
         <footer class="bg-gray-950 text-gray-400 p-5 rounded-2xl text-center mt-10 border-t border-gray-800">

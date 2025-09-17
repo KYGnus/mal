@@ -92,12 +92,14 @@ class MalwareAnalyzer:
             'pe_analysis': {
                 'sections': [],
                 'imports': {},
-                'findings': []
+                'findings': [],
+                'resources': [],
+                'exports': []
             },
-            'capa_results': {},
-            'floss_results': {},
+            'capa_results': {'interesting': []},
+            'floss_results': {'strings': [], 'interesting': []},
             'virustotal': {},
-            'behavioral': {},
+            'behavioral': {'processes': [], 'connections': [], 'errors': []},
             'pepper': {},
             'verdict': 'UNKNOWN',
             'score': 0,
@@ -578,66 +580,50 @@ class MalwareAnalyzer:
             self.logger.error(f"LIEF error: {str(e)}")
 
     def run_capa(self):
-        """Run capa analysis if available"""
         try:
-            # First check if capa is actually available
-            if not self._check_tool('capa'):
-                self.results['capa_results'] = "CAPA not available"
+            capa_cmd = 'capa'
+            if not self._check_tool(capa_cmd):
+                self.results['capa_results'] = {"error": "CAPA not available or not in PATH"}
                 self.logger.warning("CAPA tool not found")
                 return
 
-            # Build the capa command with explicit paths based on your directory structure
-            capa_cmd = ['capa']
+            # Find rules path dynamically
+            rules_path = self._find_capa_rules()
+            if not rules_path:
+                self.results['capa_results'] = {"error": "Could not find CAPA rules directory"}
+                self.logger.error("Could not find CAPA rules directory")
+                return
+
+            cmd = [capa_cmd, '-vv', '-r', rules_path, '--signatures', 'capa/sigs/', self.file_path]
+            self.logger.info(f"Running CAPA command: {' '.join(cmd)}")
             
-            # Add verbose flag
-            capa_cmd.extend(['-vv'])
+            self.logger.info(f"Running CAPA command: {' '.join(cmd)}")
             
-            # Add rules directory (based on your structure)
-            rules_path = './capa-rules'
-            if os.path.exists(rules_path) and os.path.isdir(rules_path):
-                capa_cmd.extend(['-r', rules_path])
-                self.logger.info(f"Using CAPA rules from: {rules_path}")
-            else:
-                self.logger.warning("CAPA rules not found at ./capa-rules")
-                # Try to use system-installed rules
-                capa_cmd.extend(['-r', '/usr/local/share/capa/rules'])
+            # Run capa
+            result = subprocess.run(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=300  # Increased timeout for verbose output
+            )
             
-            # Add signatures directory
-            sigs_path = './capa/sigs'
-            if os.path.exists(sigs_path) and os.path.isdir(sigs_path):
-                capa_cmd.extend(['--signatures', sigs_path])
-                self.logger.info(f"Using CAPA signatures from: {sigs_path}")
-            
-            # Add JSON output and file path
-            capa_cmd.extend(['-j', self.file_path])
-            
-            # Run capa with timeout
+            if result.returncode != 0:
+                error_msg = f"CAPA execution failed (return code {result.returncode}): {result.stderr}"
+                self.results['capa_results'] = {"error": error_msg, "stderr": result.stderr}
+                self.logger.error(error_msg)
+                return
+                
+            # Try to parse JSON output first
             try:
-                self.logger.info(f"Running CAPA command: {' '.join(capa_cmd)}")
-                result = subprocess.run(capa_cmd, 
-                                    stdout=subprocess.PIPE, 
-                                    stderr=subprocess.PIPE,
-                                    text=True,
-                                    timeout=120)
+                capa_data = json.loads(result.stdout)
+                self.results['capa_results'] = capa_data
                 
-                capa_output = result.stdout
-                capa_error = result.stderr
-                
-                if result.returncode != 0:
-                    self.results['capa_results'] = f"CAPA execution error (return code {result.returncode}): {capa_error}"
-                    self.logger.error(f"CAPA execution failed: {capa_error}")
-                    return
-                    
-                try:
-                    capa_json = json.loads(capa_output)
-                    self.results['capa_results'] = capa_json
-                    
-                    # Extract interesting capabilities
+                # Extract interesting capabilities for display
+                if 'rules' in capa_data:
                     interesting = []
-                    rules = capa_json.get('rules', {})
-                    
-                    for rule_name, rule_data in rules.items():
-                        if rule_data.get('meta', {}).get('attack', []) or rule_data.get('meta', {}).get('malware', []):
+                    for rule_name, rule_data in capa_data['rules'].items():
+                        if rule_data.get('meta', {}).get('attack') or rule_data.get('meta', {}).get('malware'):
                             interesting.append({
                                 'name': rule_data['meta'].get('name', rule_name),
                                 'description': rule_data['meta'].get('description', ''),
@@ -650,22 +636,19 @@ class MalwareAnalyzer:
                         self.results['capa_results']['interesting'] = interesting
                         self.logger.info(f"Found {len(interesting)} interesting CAPA capabilities")
                         
-                except json.JSONDecodeError as e:
-                    self.logger.warning(f"Could not parse CAPA JSON output: {str(e)}")
-                    self.results['capa_results'] = {
-                        'raw_output': capa_output.split('\n'),
-                        'error': f"JSON parse error: {str(e)}"
-                    }
-                    
-            except subprocess.TimeoutExpired:
-                self.results['capa_results'] = "CAPA analysis timed out after 120 seconds"
-                self.logger.error("CAPA analysis timed out")
-            except Exception as e:
-                self.results['capa_results'] = f"CAPA execution error: {str(e)}"
-                self.logger.error(f"CAPA execution error: {str(e)}")
+            except json.JSONDecodeError:
+                # If JSON parsing fails, fallback to text output
+                self.results['capa_results'] = {
+                    "output": result.stdout.split('\n'),
+                    "stderr": result.stderr.split('\n') if result.stderr else []
+                }
+                self.logger.info("CAPA returned text output (not JSON)")
                 
+        except subprocess.TimeoutExpired:
+            self.results['capa_results'] = {"error": "CAPA analysis timed out after 300 seconds"}
+            self.logger.error("CAPA analysis timed out")
         except Exception as e:
-            self.results['capa_results'] = f"CAPA error: {str(e)}"
+            self.results['capa_results'] = {"error": f"CAPA error: {str(e)}"}
             self.logger.error(f"CAPA error: {str(e)}")
 
     def check_capa_version(self):
@@ -708,7 +691,7 @@ class MalwareAnalyzer:
             os.path.expanduser("~/.capa/rules"),
             os.path.expanduser("~/capa/rules"),
             # Current directory
-            "./rules",
+            "./capa-rules",
             "./capa/rules",
         ]
         
@@ -730,7 +713,6 @@ class MalwareAnalyzer:
         
         return None
     def _parse_capa_text_output(self, capa_output):
-        """Parse CAPA text output when JSON is not available"""
         try:
             text_results = {
                 'output': capa_output.split('\n'),
@@ -738,35 +720,83 @@ class MalwareAnalyzer:
                 'summary': {}
             }
             
-            # Simple parsing of text output
             lines = capa_output.split('\n')
             capabilities = []
             current_capability = None
+            current_matches = []
+            in_capability_section = False
             
             for line in lines:
                 line = line.strip()
+                if not line:
+                    continue
+                    
+                # Detect capability header
                 if line.startswith('+'):
-                    # This is a capability
                     if current_capability:
-                        capabilities.append(current_capability)
-                    current_capability = {'name': line[1:].strip(), 'matches': []}
-                elif line.startswith('  - ') and current_capability:
-                    current_capability['matches'].append(line[3:].strip())
-                elif line.startswith('md5:'):
+                        capabilities.append({
+                            'name': current_capability,
+                            'matches': current_matches,
+                            'description': '',
+                            'attack': [],
+                            'count': len(current_matches)
+                        })
+                    current_capability = line[1:].strip()
+                    current_matches = []
+                    in_capability_section = True
+                    continue
+                    
+                # Detect match details
+                if in_capability_section and line.startswith('  - '):
+                    current_matches.append(line[3:].strip())
+                    continue
+                    
+                # Detect summary information
+                if line.startswith('md5:'):
                     text_results['summary']['md5'] = line.split(':', 1)[1].strip()
                 elif line.startswith('sha1:'):
                     text_results['summary']['sha1'] = line.split(':', 1)[1].strip()
                 elif line.startswith('sha256:'):
                     text_results['summary']['sha256'] = line.split(':', 1)[1].strip()
-            
+                elif line.startswith('ATT&CK'):
+                    if current_capability:
+                        capabilities[-1]['attack'].append(line.split(':', 1)[1].strip())
+                elif line.startswith('Description:'):
+                    if current_capability:
+                        capabilities[-1]['description'] = line.split(':', 1)[1].strip()
+                    
+                # Reset when leaving capability section
+                if line.startswith('='):
+                    if current_capability:
+                        capabilities.append({
+                            'name': current_capability,
+                            'matches': current_matches,
+                            'description': '',
+                            'attack': [],
+                            'count': len(current_matches)
+                        })
+                    current_capability = None
+                    current_matches = []
+                    in_capability_section = False
+                    
+            # Add the last capability
             if current_capability:
-                capabilities.append(current_capability)
+                capabilities.append({
+                    'name': current_capability,
+                    'matches': current_matches,
+                    'description': '',
+                    'attack': [],
+                    'count': len(current_matches)
+                })
             
             text_results['capabilities'] = capabilities
+            text_results['interesting'] = capabilities  # Treat all capabilities as interesting for text output
             self.results['capa_results'] = text_results
             
             if capabilities:
                 self.logger.info(f"Found {len(capabilities)} CAPA capabilities in text output")
+            else:
+                self.logger.warning("No CAPA capabilities found in text output")
                 
         except Exception as e:
             self.results['capa_results'] = {
@@ -776,69 +806,135 @@ class MalwareAnalyzer:
             self.logger.warning(f"Error parsing CAPA text output: {str(e)}")
 
     def run_floss(self):
-        """Run FLOSS asynchronously with timeout handling"""
+        """Run FLOSS with specific command format"""
         if not CONFIG['FLOSS_SCAN']:
-            self.results['floss_results'] = "FLOSS analysis disabled"
+            self.results['floss_results'] = {"error": "FLOSS analysis disabled"}
             return
             
-        def floss_worker():
-            try:
-                floss_cmd = ['./floss', '-j', self.file_path]
-                if not os.path.exists('./floss'):
-                    floss_cmd = ['floss', '-j', self.file_path]
-                    
-                result = subprocess.run(floss_cmd, 
-                                    stdout=subprocess.PIPE, 
-                                    stderr=subprocess.PIPE,
-                                    text=True,
-                                    timeout=CONFIG['FLOSS_TIMEOUT'])
-                
-                if result.returncode == 0:
-                    try:
-                        floss_json = json.loads(result.stdout)
-                        self.results['floss_results'] = floss_json
-                        # ... process results
-                    except json.JSONDecodeError:
-                        self._parse_floss_text_output(result.stdout)
-                else:
-                    self.results['floss_results'] = f"FLOSS error: {result.stderr}"
-                    
-            except subprocess.TimeoutExpired:
-                self.results['floss_results'] = "FLOSS analysis timed out"
-            except Exception as e:
-                self.results['floss_results'] = f"FLOSS error: {str(e)}"
-        
-        # Run in a thread with timeout
-        thread = threading.Thread(target=floss_worker)
-        thread.start()
-        thread.join(CONFIG['FLOSS_TIMEOUT'] + 10)  # Extra 10 seconds grace period
-        
-        if thread.is_alive():
-            self.results['floss_results'] = "FLOSS analysis thread timed out"
-
-    def _parse_floss_text_output(self, floss_output):
-        """Parse FLOSS text output when JSON is not available"""
         try:
-            text_results = {
-                'output': floss_output.split('\n'),
-                'strings': []
+            # Check if floss is available
+            floss_cmd = 'floss'
+            if not self._check_tool(floss_cmd):
+                # Try local floss binary
+                if os.path.exists('./floss'):
+                    floss_cmd = './floss'
+                else:
+                    self.results['floss_results'] = {"error": "FLOSS not available or not in PATH"}
+                    self.logger.warning("FLOSS tool not found")
+                    return
+
+            # Build floss command with specific format
+            cmd = [floss_cmd, '--only', 'stack', 'tight', '--', self.file_path]
+            
+            self.logger.info(f"Running FLOSS command: {' '.join(cmd)}")
+            
+            # Run floss with timeout
+            result = subprocess.run(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=CONFIG['FLOSS_TIMEOUT']
+            )
+            
+            if result.returncode != 0:
+                error_msg = f"FLOSS execution failed (return code {result.returncode}): {result.stderr}"
+                self.results['floss_results'] = {"error": error_msg, "stderr": result.stderr}
+                self.logger.error(error_msg)
+                return
+                
+            # Parse FLOSS output
+            self._parse_floss_output(result.stdout)
+            
+        except subprocess.TimeoutExpired:
+            self.results['floss_results'] = {"error": "FLOSS analysis timed out"}
+            self.logger.error("FLOSS analysis timed out")
+        except Exception as e:
+            self.results['floss_results'] = {"error": f"FLOSS error: {str(e)}"}
+            self.logger.error(f"FLOSS error: {str(e)}")
+
+    def _parse_floss_output(self, output):
+        """Parse FLOSS output for stack and tight strings only"""
+        try:
+            lines = output.split('\n')
+            
+            # Extract stack strings
+            stack_strings = []
+            tight_strings = []
+            current_section = None
+            
+            for line in lines:
+                line = line.strip()
+                if not line:
+                    continue
+                    
+                # Check for section headers
+                if "Stack strings" in line:
+                    current_section = "stack"
+                    continue
+                elif "Tight strings" in line:
+                    current_section = "tight"
+                    continue
+                elif "FLOSS" in line or "Runtime" in line or line.startswith("=="):
+                    # Skip header lines
+                    current_section = None
+                    continue
+                    
+                # Add strings to appropriate section
+                if current_section == "stack" and line:
+                    stack_strings.append(line)
+                elif current_section == "tight" and line:
+                    tight_strings.append(line)
+            
+            # Analyze strings for interesting content
+            interesting_strings = {}
+            if stack_strings:
+                interesting_strings['stack'] = self._analyze_strings(stack_strings)
+            if tight_strings:
+                interesting_strings['tight'] = self._analyze_strings(tight_strings)
+            
+            self.results['floss_results'] = {
+                'stack_strings': stack_strings,
+                'tight_strings': tight_strings,
+                'interesting': interesting_strings
             }
             
-            lines = floss_output.split('\n')
-            for line in lines:
-                if line.strip() and not line.startswith('FLOSS') and not line.startswith('Runtime'):
-                    text_results['strings'].append(line.strip())
-            
-            self.results['floss_results'] = text_results
-            self.logger.info(f"Found {len(text_results['strings'])} strings in FLOSS output")
-            
+            self.logger.info(f"Found {len(stack_strings)} stack strings and {len(tight_strings)} tight strings with FLOSS")
+            if interesting_strings:
+                interesting_count = sum(len(v) for category in interesting_strings.values() for v in category.values())
+                self.logger.info(f"Found {interesting_count} interesting strings")
+                
         except Exception as e:
             self.results['floss_results'] = {
-                'raw_output': floss_output.split('\n'),
-                'parse_error': str(e)
+                "error": f"FLOSS parse error: {str(e)}",
+                "raw_output": output.split('\n')
             }
-            self.logger.warning(f"Error parsing FLOSS text output: {str(e)}")
 
+    def _parse_floss_output(self, output):
+        """Parse FLOSS output"""
+        try:
+            lines = output.split('\n')
+            strings = [line.strip() for line in lines if line.strip()]
+            
+            # Extract interesting strings
+            interesting = self._analyze_strings(strings)
+            
+            self.results['floss_results'] = {
+                'strings': strings,
+                'interesting': interesting
+            }
+            
+            self.logger.info(f"Found {len(strings)} strings with FLOSS")
+            if interesting:
+                self.logger.info(f"Found {sum(len(v) for v in interesting.values())} interesting strings")
+                
+        except Exception as e:
+            self.results['floss_results'] = {
+                "error": f"FLOSS parse error: {str(e)}",
+                "raw_output": output
+            }
+
+            
     def virustotal_check(self):
         """Check file against VirusTotal"""
         try:
@@ -951,17 +1047,19 @@ class MalwareAnalyzer:
                 return
 
             # Check if pepper.py exists
-            if not os.path.exists('pepper.py'):
+            pepper_script_path = './pepper.py'
+            if not os.path.exists(pepper_script_path):
                 self.results['pepper'] = {"error": "Pepper script (pepper.py) not found"}
                 self.logger.error("Pepper script (pepper.py) not found")
                 return
 
             # Check if this is a PE file
             try:
-                pefile.PE(self.file_path)
-            except pefile.PEFormatError as e:
-                self.results['pepper'] = {"error": f"Not a valid PE file: {str(e)}"}
-                self.logger.warning(f"Skipping Pepper analysis - not a valid PE file: {str(e)}")
+                pe = pefile.PE(self.file_path)
+                pe.close()
+            except pefile.PEFormatError:
+                self.results['pepper'] = {"error": "Not a valid PE file"}
+                self.logger.warning("Skipping Pepper analysis - not a valid PE file")
                 return
             except Exception as e:
                 self.results['pepper'] = {"error": f"PE file check error: {str(e)}"}
@@ -972,39 +1070,42 @@ class MalwareAnalyzer:
             safe_name = "".join(c if c.isalnum() else "_" for c in os.path.basename(self.file_path))
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             pepper_text_file = f"{CONFIG['REPORT_DIR']}/{safe_name}_pepper_{timestamp}.txt"
-            self.results['pepper_text_file'] = pepper_text_file
-
-            # Run pepper analysis and save to text file
-            pepper_cmd = ['python3', 'pepper.py', self.file_path]
+            
+            # Run pepper analysis
+            pepper_cmd = ['python3', pepper_script_path, self.file_path]
             self.logger.info(f"Running Pepper command: {' '.join(pepper_cmd)}")
 
             try:
-                with open(pepper_text_file, 'w') as output_file:
-                    result = subprocess.run(
-                        pepper_cmd,
-                        stdout=output_file,
-                        stderr=subprocess.PIPE,
-                        text=True,
-                        timeout=300,
-                        cwd=os.path.dirname(os.path.abspath(__file__))
-                    )
-                    
+                result = subprocess.run(
+                    pepper_cmd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    timeout=300,
+                    cwd=os.path.dirname(os.path.abspath(__file__)) if os.path.dirname(os.path.abspath(__file__)) else '.'
+                )
+                
+                # Strip ANSI escape codes from output
+                clean_stdout = self.strip_ansi_escape_codes(result.stdout)
+                clean_stderr = self.strip_ansi_escape_codes(result.stderr)
+                
+                # Write output to file
+                with open(pepper_text_file, 'w') as f:
+                    f.write(clean_stdout)
+                    if clean_stderr:
+                        f.write(f"\n\nSTDERR:\n{clean_stderr}")
+                
+                # Store file reference
+                self.results['pepper_text_file'] = pepper_text_file
+                
                 if result.returncode != 0:
-                    error_msg = f"Pepper execution failed (exit code {result.returncode}): {result.stderr}"
+                    error_msg = f"Pepper execution failed (exit code {result.returncode}): {clean_stderr}"
                     self.results['pepper'] = {"error": error_msg}
                     self.logger.error(error_msg)
-                    
-                    # Write error to text file as well
-                    with open(pepper_text_file, 'a') as f:
-                        f.write(f"\n\nERROR: {error_msg}")
                     return
 
-                # Read the pepper output from text file for parsing
-                with open(pepper_text_file, 'r') as f:
-                    pepper_output = f.read()
-                
-                # Parse Pepper output for structured data
-                parsed_results = self._parse_pepper_output(pepper_output)
+                # Parse Pepper output
+                parsed_results = self._parse_pepper_output(clean_stdout)
                 self.results['pepper'] = parsed_results
                 
                 self.logger.info(f"Pepper analysis completed successfully. Results saved to: {pepper_text_file}")
@@ -1013,65 +1114,22 @@ class MalwareAnalyzer:
                 error_msg = "Pepper analysis timed out after 300 seconds"
                 self.results['pepper'] = {"error": error_msg}
                 self.logger.error(error_msg)
-                
-                # Write timeout error to text file
-                with open(pepper_text_file, 'a') as f:
-                    f.write(f"\n\nERROR: {error_msg}")
-                    
             except Exception as e:
                 error_msg = f"Pepper execution error: {str(e)}"
                 self.results['pepper'] = {"error": error_msg}
                 self.logger.error(error_msg)
-                
-                # Write error to text file
-                with open(pepper_text_file, 'a') as f:
-                    f.write(f"\n\nERROR: {error_msg}")
 
         except Exception as e:
             error_msg = f"Unexpected Pepper error: {str(e)}"
             self.results['pepper'] = {"error": error_msg}
             self.logger.error(error_msg)
 
-    def _parse_pepper_output(self, output):
-        """Parse Pepper output into structured data"""
-        try:
-            # Remove any leading/trailing whitespace
-            output = output.strip()
-            if not output:
-                return {"error": "Empty Pepper output"}
-
-            # Split into lines
-            lines = output.split('\n')
-            if len(lines) < 2:
-                return {"error": "Invalid Pepper output format: insufficient lines", "raw_output": output}
-
-            # Parse CSV-like output
-            headers = lines[0].split(',')
-            values = lines[1].split(',')
-
-            if len(headers) != len(values):
-                return {
-                    "error": f"Mismatched headers ({len(headers)}) and values ({len(values)})",
-                    "raw_output": output
-                }
-
-            # Create dictionary of results
-            result = {}
-            for header, value in zip(headers, values):
-                # Try to convert numeric values
-                try:
-                    value = float(value) if value.replace('.', '', 1).isdigit() else value
-                except ValueError:
-                    pass
-                result[header.strip()] = value.strip()
-
-            return result
-
-        except Exception as e:
-            return {
-                "error": f"Failed to parse Pepper output: {str(e)}",
-                "raw_output": output
-            }
+    def strip_ansi_escape_codes(self, text):
+        """Remove ANSI escape sequences from text"""
+        if not text:
+            return text
+        ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+        return ansi_escape.sub('', text)
 
 
     def _windows_behavioral_analysis(self):
@@ -1431,24 +1489,56 @@ class MalwareAnalyzer:
             json_file = f"{report_dir}/{safe_name}_{timestamp}.json"
             html_file = f"{report_dir}/{safe_name}_{timestamp}.html"
 
+            # Ensure all required fields exist with proper structure
+            self._ensure_result_structure()
+
             # Generate JSON report
             with open(json_file, 'w') as f:
-                json.dump(self.results, f, indent=4)
+                json.dump(self.results, f, indent=4, default=str)
 
             # Read pepper text content if available
-            pepper_text_content = ""
             if self.results.get('pepper_text_file') and os.path.exists(self.results['pepper_text_file']):
                 try:
                     with open(self.results['pepper_text_file'], 'r') as f:
-                        pepper_text_content = f.read()
-                    # Store the content for direct embedding
-                    self.results['pepper_text_content'] = pepper_text_content
+                        self.results['pepper_text_content'] = f.read()
                 except Exception as e:
-                    self.logger.error(f"Error reading pepper text file: {str(e)}")
                     self.results['pepper_text_content'] = f"Error reading file: {str(e)}"
 
-            # HTML template - MODIFIED SECTION
-            html_template = """
+            # Generate HTML report
+            html_template = self._load_html_template()
+            with open(html_file, 'w') as f:
+                # Properly escape the JSON for JavaScript
+                json_str = json.dumps(self.results, default=str)
+                json_str_escaped = json_str.replace('</script>', '<\\/script>')
+                html_content = html_template.replace('[ReportData]', json_str_escaped)
+                f.write(html_content)
+
+            self.logger.info(f"Reports generated: JSON ({json_file}), HTML ({html_file})")
+            return {'json': json_file, 'html': html_file}
+            
+        except Exception as e:
+            self.logger.error(f"Error generating report: {str(e)}")
+            return None
+    def _ensure_result_structure(self):
+        """Ensure all result sections have proper structure"""
+        # Ensure all expected keys exist with proper default values
+        sections = {
+            'file_info': {},
+            'hashes': {},
+            'strings': [],
+            'yara_matches': [],
+            'clamav': {},
+            'pe_analysis': {'sections': [], 'imports': {}, 'findings': [], 'resources': [], 'exports': []},
+            'capa_results': {'interesting': []},
+            'floss_results': {'strings': [], 'interesting': []},
+            'virustotal': {},
+            'behavioral': {'processes': [], 'connections': [], 'errors': []},
+            'pepper': {},
+            'score_breakdown': {},
+            'detection_details': []
+        }
+    def _load_html_template(self):
+        return """
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1459,66 +1549,80 @@ class MalwareAnalyzer:
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <style>
         :root {
-            --primary-color: #4f46e5;
-            --danger-color: #ef4444;
-            --warning-color: #eab308;
-            --success-color: #22c55e;
-            --gray-900: #111827;
-            --gray-800: #1f2937;
-            --gray-700: #374151;
+            --primary-color: #005fed; /* Neon blue for primary elements */
+            --danger-color: #FF2D55; /* Neon red for high severity */
+            --warning-color: #FF9500; /* Amber for medium severity */
+            --success-color: #28CD41; /* Neon green for low severity/clean */
+            --gray-900: #000000; /* Darker cyberpunk background */
+            --gray-800: #677897; /* Slightly lighter for panels */
+            --gray-700: #415A77; /* Subtle contrast for hover states */
+            --glass-bg: rgba(255, 255, 255, 0.05); /* Frosted glass effect */
+            --glow-shadow: 0 0 10px rgba(149, 162, 168, 0.3); /* Neon glow */
         }
 
         body {
-            background-color: var(--gray-900);
-            color: #e5e7eb;
+            background-color: rgb(0, 0, 0);
+            color: #E0E1DD; /* Light gray for readability */
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
             line-height: 1.6;
+            overflow-x: hidden;
         }
 
         .severity-high { 
-            background-color: rgba(239, 68, 68, 0.15); 
+            background: linear-gradient(90deg, rgba(255, 45, 85, 0.2), rgba(255, 45, 85, 0.1)); 
             color: var(--danger-color); 
             border-left: 4px solid var(--danger-color);
+            box-shadow: var(--glow-shadow);
         }
 
         .severity-medium { 
-            background-color: rgba(234, 179, 8, 0.15); 
+            background: linear-gradient(90deg, rgba(255, 149, 0, 0.2), rgba(255, 149, 0, 0.1)); 
             color: var(--warning-color); 
             border-left: 4px solid var(--warning-color);
+            box-shadow: var(--glow-shadow);
         }
 
         .severity-low { 
-            background-color: rgba(34, 197, 94, 0.15); 
+            background: linear-gradient(90deg, rgba(40, 205, 65, 0.2), rgba(40, 205, 65, 0.1)); 
             color: var(--success-color); 
             border-left: 4px solid var(--success-color);
+            box-shadow: var(--glow-shadow);
         }
 
         .verdict-malicious { 
-            background-color: var(--danger-color); 
+            background: linear-gradient(45deg, var(--danger-color), #D81E5B); 
             color: white; 
+            box-shadow: var(--glow-shadow);
         }
 
         .verdict-suspicious { 
-            background-color: var(--warning-color); 
-            color: #111827; 
+            background: linear-gradient(45deg, var(--warning-color), #FFB700); 
+            color: #0D1B2A; 
+            box-shadow: var(--glow-shadow);
         }
 
         .verdict-clean { 
-            background-color: var(--success-color); 
+            background: linear-gradient(45deg, var(--success-color), #00FF41); 
             color: white; 
+            box-shadow: var(--glow-shadow);
         }
 
         .verdict-error { 
-            background-color: #6b7280; 
+            background: linear-gradient(45deg, #6B7280, #4B5563); 
             color: white; 
+            box-shadow: var(--glow-shadow);
         }
 
         .collapsible-header {
             cursor: pointer;
-            transition: background-color 0.3s ease;
+            transition: all 0.3s ease;
+            padding: 0.5rem;
+            border-radius: 8px;
         }
 
         .collapsible-header:hover { 
-            background-color: var(--gray-700); 
+            background-color: var(--gray-800); 
+            transform: translateY(-2px);
         }
 
         .table-container { 
@@ -1526,71 +1630,133 @@ class MalwareAnalyzer:
             overflow-y: auto; 
             scrollbar-width: thin;
             scrollbar-color: var(--primary-color) var(--gray-800);
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 0.5rem;
         }
 
         .transition-collapse {
-            transition: all 0.3s ease;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
             max-height: 0;
             overflow: hidden;
         }
 
         .transition-collapse.active {
-            max-height: 2000px; /* Large enough to accommodate content */
+            max-height: 2000px;
         }
 
         .clamav-infected { 
-            background-color: rgba(239, 68, 68, 0.2); 
+            background: linear-gradient(90deg, rgba(255, 45, 85, 0.2), rgba(255, 45, 85, 0.1)); 
             border-left: 4px solid var(--danger-color); 
+            box-shadow: var(--glow-shadow);
         }
 
         .clamav-clean { 
-            background-color: rgba(34, 197, 94, 0.2); 
+            background: linear-gradient(90deg, rgba(40, 205, 65, 0.2), rgba(40, 205, 65, 0.1)); 
             border-left: 4px solid var(--success-color); 
+            box-shadow: var(--glow-shadow);
         }
 
         .clamav-error { 
-            background-color: rgba(107, 114, 128, 0.2); 
-            border-left: 4px solid #6b7280; 
+            background: linear-gradient(90deg, rgba(107, 114, 128, 0.2), rgba(107, 114, 128, 0.1)); 
+            border-left: 4px solid #6B7280; 
+            box-shadow: var(--glow-shadow);
         }
 
         .vt-infected { 
-            background-color: rgba(239, 68, 68, 0.1); 
+            background: linear-gradient(90deg, rgba(255, 45, 85, 0.15), rgba(255, 45, 85, 0.05)); 
+            box-shadow: var(--glow-shadow);
         }
 
         .vt-neutral { 
-            background-color: rgba(107, 114, 128, 0.1); 
+            background: linear-gradient(90deg, rgba(107, 114, 128, 0.15), rgba(107, 114, 128, 0.05)); 
+            box-shadow: var(--glow-shadow);
         }
 
         .pepper-feature { 
-            background-color: rgba(79, 70, 229, 0.1); 
+            background: linear-gradient(90deg, rgba(0, 166, 237, 0.15), rgba(0, 166, 237, 0.05)); 
             border-left: 4px solid var(--primary-color); 
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .transition-collapse {
-                transition: none;
-            }
+            box-shadow: var(--glow-shadow);
         }
 
         /* Custom scrollbar for Webkit browsers */
         .table-container::-webkit-scrollbar {
-            width: 8px;
+            width: 6px;
         }
 
         .table-container::-webkit-scrollbar-track {
             background: var(--gray-800);
+            border-radius: 12px;
         }
 
         .table-container::-webkit-scrollbar-thumb {
             background: var(--primary-color);
-            border-radius: 4px;
+            border-radius: 12px;
+            box-shadow: 0 0 8px rgba(0, 166, 237, 0.5);
+        }
+
+        /* Header and section styling */
+        header, section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        header:hover, section:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 166, 237, 0.2);
+        }
+
+        /* Button styling */
+        button {
+            background: linear-gradient(45deg, var(--primary-color), #0077B6);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: var(--glow-shadow);
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, #0077B6, var(--primary-color));
+            transform: scale(1.05);
+        }
+
+        /* Chart styling */
+        canvas {
+            background: var(--glass-bg);
+            border-radius: 12px;
+            padding: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+
+        /* Footer */
+        footer {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .transition-collapse, header, section, button {
+                transition: none;
+            }
         }
     </style>
 </head>
 <body class="font-sans antialiased">
     <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-7xl">
         <!-- Header -->
-        <header class="bg-gradient-to-r from-indigo-900 to-indigo-700 text-white p-6 rounded-2xl shadow-2xl mb-8">
+        <header class="text-white p-6 rounded-2xl shadow-2xl mb-8">
             <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">🔍 Malware Analysis Report</h1>
             <p class="text-base sm:text-lg mt-2 opacity-90">Generated on <span id="timestamp" class="font-medium"></span></p>
             <button id="export-json" class="mt-4 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded-lg text-sm font-semibold transition-colors">
@@ -1599,7 +1765,7 @@ class MalwareAnalyzer:
         </header>
 
         <!-- Summary -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6 border-l-4 border-indigo-600">
+        <section class="p-6 rounded-2xl shadow-md mb-6 border-l-4 border-indigo-600">
             <h2 class="text-2xl font-semibold mb-4">📊 Summary</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <div class="flex items-center">
@@ -1611,19 +1777,19 @@ class MalwareAnalyzer:
                     <span id="score" class="mr-1"></span> / <span id="threshold"></span>
                 </div>
             </div>
-            <div class="w-full bg-gray-700 rounded-full h-4 overflow-hidden">
+            <div class="w-full  rounded-full h-4 overflow-hidden">
                 <div id="risk-bar" class="h-4 rounded-full transition-all duration-500"></div>
             </div>
             <p class="mt-3"><a id="vt-link" href="#" class="text-indigo-400 font-medium hover:underline">View VirusTotal Report</a></p>
         </section>
 
         <!-- File Info -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class=" p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4">📂 File Information</h2>
             <div class="table-container">
                 <table class="w-full text-left border-collapse text-sm sm:text-base">
                     <thead>
-                        <tr class="bg-gray-800 text-gray-300">
+                        <tr class=" text-gray-300">
                             <th class="p-3">Attribute</th>
                             <th class="p-3">Value</th>
                         </tr>
@@ -1634,12 +1800,13 @@ class MalwareAnalyzer:
         </section>
 
         <!-- Hashes -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class="p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4">🔑 Hashes</h2>
+            <p class="text-gray-400 mb-4 text-sm">Cryptographic hashes generated using Python's hashlib library for file identification and integrity verification.</p>
             <div class="table-container">
                 <table class="w-full text-left border-collapse text-sm sm:text-base">
                     <thead>
-                        <tr class="bg-gray-800 text-gray-300">
+                        <tr class=" text-gray-300">
                             <th class="p-3">Algorithm</th>
                             <th class="p-3">Hash</th>
                         </tr>
@@ -1650,12 +1817,13 @@ class MalwareAnalyzer:
         </section>
 
         <!-- Antivirus Results -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class=" p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4">🛡️ Antivirus Results</h2>
             
             <!-- ClamAV Results -->
             <div class="mb-6">
                 <h3 class="text-xl font-semibold mb-3 collapsible-header" onclick="toggleSection('clamav-section')">🦠 ClamAV Scan</h3>
+                <p class="text-gray-400 mb-4 text-sm">Open-source antivirus engine for detecting trojans, viruses, malware & other malicious threats.</p>
                 <div id="clamav-section" class="transition-collapse">
                     <div id="clamav-results"></div>
                 </div>
@@ -1671,13 +1839,13 @@ class MalwareAnalyzer:
         </section>
 
         <!-- Score Breakdown -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class=" p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4">📈 Score Breakdown</h2>
             <canvas id="scoreChart" class="w-full h-64 mb-4"></canvas>
             <div class="table-container">
                 <table class="w-full text-left border-collapse text-sm sm:text-base">
                     <thead>
-                        <tr class="bg-gray-800 text-gray-300">
+                        <tr class=" text-gray-300">
                             <th class="p-3">Category</th>
                             <th class="p-3 text-right">Points</th>
                             <th class="p-3 text-right">Max Possible</th>
@@ -1689,12 +1857,12 @@ class MalwareAnalyzer:
         </section>
 
         <!-- Detection Details -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class=" p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4">🚨 Detection Details</h2>
             <div class="table-container">
                 <table class="w-full text-left border-collapse text-sm sm:text-base">
                     <thead>
-                        <tr class="bg-gray-800 text-gray-300">
+                        <tr class=" text-gray-300">
                             <th class="p-3">Source</th>
                             <th class="p-3">Type</th>
                             <th class="p-3">Description</th>
@@ -1708,7 +1876,7 @@ class MalwareAnalyzer:
         </section>
 
         <!-- YARA Matches -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class=" p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('yara-section')">🧬 YARA Matches</h2>
             <div id="yara-section" class="transition-collapse">
                 <div id="yara-matches" class="mt-4"></div>
@@ -1716,23 +1884,25 @@ class MalwareAnalyzer:
         </section>
 
         <!-- PE Analysis -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class=" p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('pe-section')">📦 PE Analysis</h2>
+            <p class="text-gray-400 mb-4 text-sm">Analysis of Portable Executable (PE) file structure using Python's pefile library to examine headers, sections, imports, exports, and other PE characteristics.</p>
             <div id="pe-section" class="transition-collapse">
                 <div id="pe-analysis" class="mt-4"></div>
             </div>
         </section>
 
         <!-- Pepper Analysis -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class=" p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('pepper-section')">🌶️ Pepper Analysis</h2>
+            <p class="text-gray-400 mb-4 text-sm">Pepper is a static malware analyzer that extracts features from PE files for machine learning-based malware detection.</p>
             <div id="pepper-section" class="transition-collapse">
                 <div id="pepper-results" class="mt-4"></div>
             </div>
         </section>
 
         <!-- Pepper Text Output -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class=" p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('pepper-text-section')">📄 Pepper Raw Output</h2>
             <div id="pepper-text-section" class="transition-collapse">
                 <div id="pepper-text-output" class="mt-4"></div>
@@ -1740,24 +1910,27 @@ class MalwareAnalyzer:
         </section>
 
         <!-- CAPA Results -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class=" p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('capa-section')">🔍 CAPA Results</h2>
+            <p class="text-gray-400 mb-4 text-sm"> CAPA is a powerful and highly respected open-source tool used in malware analysis.</p>
             <div id="capa-section" class="transition-collapse">
                 <div id="capa-results" class="mt-4"></div>
             </div>
         </section>
 
         <!-- FLOSS Results -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class=" p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('floss-section')">🧵 FLOSS Results</h2>
+            <p class="text-gray-400 mb-4 text-sm">FLOSS (FireEye Labs Obfuscated String Solver) automatically extracts obfuscated strings from malware to reveal hidden intelligence.</p>
             <div id="floss-section" class="transition-collapse">
                 <div id="floss-results" class="mt-4"></div>
             </div>
         </section>
 
         <!-- Behavioral Analysis -->
-        <section class="bg-gray-900 p-6 rounded-2xl shadow-md mb-6">
+        <section class=" p-6 rounded-2xl shadow-md mb-6">
             <h2 class="text-2xl font-semibold mb-4 collapsible-header" onclick="toggleSection('behavioral-section')">🖥️ Behavioral Analysis</h2>
+            <p class="text-gray-400 mb-4 text-sm">Analysis of malware behavior through dynamic execution monitoring, including process activity, network connections, and system changes.</p>
             <div id="behavioral-section" class="transition-collapse">
                 <div id="behavioral-results" class="mt-4"></div>
             </div>
@@ -1799,8 +1972,8 @@ class MalwareAnalyzer:
         document.getElementById('threshold').textContent = reportData.threshold || 'N/A';
         const riskBar = document.getElementById('risk-bar');
         riskBar.style.width = Math.min(100, (reportData.score / (reportData.threshold || 1) * 100)) + '%';
-        riskBar.style.backgroundColor = reportData.score > (reportData.threshold || 1) * 1.5 ? '#ef4444' :
-                                        reportData.score > (reportData.threshold || 1) ? '#eab308' : '#22c55e';
+        riskBar.style.background = `linear-gradient(90deg, ${reportData.score > (reportData.threshold || 1) * 1.5 ? '#FF2D55' :
+                                        reportData.score > (reportData.threshold || 1) ? '#FF9500' : '#28CD41'}, ${reportData.score > (reportData.threshold || 1) * 1.5 ? '#D81E5B' : reportData.score > (reportData.threshold || 1) ? '#FFB700' : '#00FF41'})`;
         if (reportData.virustotal?.permalink) {
             document.getElementById('vt-link').href = reportData.virustotal.permalink;
         } else {
@@ -1872,7 +2045,7 @@ class MalwareAnalyzer:
                     ${reportData.clamav.output && Array.isArray(reportData.clamav.output) && reportData.clamav.output.length > 0 ? `
                         <div class="mt-3">
                             <strong>Scan Output:</strong>
-                            <div class="bg-gray-800 p-3 rounded mt-2 max-h-40 overflow-y-auto">
+                            <div class=" p-3 rounded mt-2 max-h-40 overflow-y-auto">
                                 ${reportData.clamav.output.filter(line => line.trim().length > 0).map(line => `
                                     <div class="text-sm font-mono mb-1">${line}</div>
                                 `).join('')}
@@ -1900,7 +2073,7 @@ class MalwareAnalyzer:
             const statusIcon = reportData.virustotal.positives > 0 ? '🦠' : '🌐';
             
             virustotalSection.innerHTML = `
-                <div class="p-4 rounded-lg bg-gray-800 ${vtClass}">
+                <div class="p-4 rounded-lg  ${vtClass}">
                     <div class="flex items-center mb-3">
                         <span class="text-2xl mr-2">${statusIcon}</span>
                         <span class="text-xl font-bold">VirusTotal Scan</span>
@@ -1924,7 +2097,7 @@ class MalwareAnalyzer:
                     ${reportData.virustotal.scanners && Object.keys(reportData.virustotal.scanners).length > 0 ? `
                         <div class="mt-3">
                             <strong>Detection Details:</strong>
-                            <div class="bg-gray-700 p-3 rounded mt-2 max-h-40 overflow-y-auto">
+                            <div class=" p-3 rounded mt-2 max-h-40 overflow-y-auto">
                                 ${Object.entries(reportData.virustotal.scanners).map(([scanner, result]) => `
                                     <div class="text-sm mb-1">
                                         <span class="font-medium">${scanner}:</span> 
@@ -1938,7 +2111,7 @@ class MalwareAnalyzer:
             `;
         } else {
             virustotalSection.innerHTML = `
-                <div class="p-4 rounded-lg bg-gray-800">
+                <div class="p-4 rounded-lg ">
                     <p>${reportData.virustotal || 'No VirusTotal results available.'}</p>
                 </div>
             `;
@@ -1963,9 +2136,11 @@ class MalwareAnalyzer:
                     datasets: [{
                         label: 'Points',
                         data: Object.values(reportData.score_breakdown),
-                        backgroundColor: 'rgba(79, 70, 229, 0.7)',
-                        borderColor: 'rgba(79, 70, 229, 1)',
-                        borderWidth: 1
+                        backgroundColor: 'rgba(0, 166, 237, 0.5)',
+                        borderColor: 'rgba(0, 166, 237, 1)',
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        hoverBackgroundColor: 'rgba(0, 166, 237, 0.8)'
                     }]
                 },
                 options: {
@@ -1977,10 +2152,11 @@ class MalwareAnalyzer:
                         title: { 
                             display: true, 
                             text: 'Score Breakdown', 
-                            color: '#e5e7eb', 
+                            color: '#E0E1DD', 
                             font: { 
                                 size: 16,
-                                weight: '600'
+                                weight: '600',
+                                family: 'SF Pro Display'
                             },
                             padding: {
                                 top: 10,
@@ -1991,20 +2167,20 @@ class MalwareAnalyzer:
                     scales: {
                         x: { 
                             ticks: { 
-                                color: '#e5e7eb',
-                                font: { size: 12 }
+                                color: '#E0E1DD',
+                                font: { size: 12, family: 'SF Pro Display' }
                             }, 
                             grid: { 
-                                color: 'rgba(55, 65, 81, 0.3)' 
+                                color: 'rgba(65, 90, 119, 0.3)' 
                             } 
                         },
                         y: { 
                             ticks: { 
-                                color: '#e5e7eb',
-                                font: { size: 12 }
+                                color: '#E0E1DD',
+                                font: { size: 12, family: 'SF Pro Display' }
                             }, 
                             grid: { 
-                                color: 'rgba(55, 65, 81, 0.3)' 
+                                color: 'rgba(65, 90, 119, 0.3)' 
                             }, 
                             beginAtZero: true 
                         }
@@ -2035,7 +2211,7 @@ class MalwareAnalyzer:
                             <p><strong>Tags:</strong> ${match.tags ? match.tags.join(', ') : 'N/A'}</p>
                             ${match.strings ? `
                                 <p><strong>Strings:</strong></p>
-                                <div class="bg-gray-800 p-3 rounded mt-2 max-h-40 overflow-y-auto">
+                                <div class=" p-3 rounded mt-2 max-h-40 overflow-y-auto">
                                     ${match.strings.map(s => `
                                         <div class="text-sm font-mono mb-1">${s.identifier}: ${s.data}</div>
                                     `).join('')}
@@ -2084,12 +2260,12 @@ class MalwareAnalyzer:
         if (reportData.pepper && typeof reportData.pepper === 'object') {
             if (reportData.pepper.error) {
                 pepperSection.innerHTML = `
-                    <div class="p-4 rounded-lg bg-gray-800">
+                    <div class="p-4 rounded-lg ">
                         <p class="text-red-400">Error: ${reportData.pepper.error}</p>
                         ${reportData.pepper.raw_output ? `
                             <div class="mt-3">
                                 <strong>Raw Output:</strong>
-                                <div class="bg-gray-800 p-3 rounded mt-2 max-h-40 overflow-y-auto">
+                                <div class=" p-3 rounded mt-2 max-h-40 overflow-y-auto">
                                     <pre class="text-sm font-mono">${reportData.pepper.raw_output}</pre>
                                 </div>
                             </div>
@@ -2157,7 +2333,7 @@ class MalwareAnalyzer:
             }
         } else {
             pepperSection.innerHTML = `
-                <div class="p-4 rounded-lg bg-gray-800">
+                <div class="p-4 rounded-lg ">
                     <p class="text-gray-400">No Pepper analysis performed${reportData.pepper ? `: ${reportData.pepper}` : ''}.</p>
                 </div>
             `;
@@ -2165,34 +2341,29 @@ class MalwareAnalyzer:
 
         // Pepper Text Output
         const pepperTextSection = document.getElementById('pepper-text-output');
-        if (reportData.pepper_text_file) {
-            // Load pepper text file content asynchronously
-            fetch(reportData.pepper_text_file)
-                .then(response => response.text())
-                .then(text => {
-                    pepperTextSection.innerHTML = `
-                        <div class="bg-gray-800 p-4 rounded-lg">
-                            <h3 class="text-lg font-semibold mb-3 text-indigo-300">Pepper Raw Output</h3>
-                            <div class="bg-black p-4 rounded overflow-x-auto max-h-96">
-                                <pre class="text-green-400 font-mono text-sm whitespace-pre-wrap">${text}</pre>
-                            </div>
-                            <p class="mt-3 text-sm text-gray-400">
-                                File: ${reportData.pepper_text_file}
-                            </p>
-                        </div>
-                    `;
-                })
-                .catch(error => {
-                    pepperTextSection.innerHTML = `
-                        <div class="bg-gray-800 p-4 rounded-lg">
-                            <p class="text-red-400">Error loading pepper text file: ${error.message}</p>
-                            <p class="text-gray-400">File path: ${reportData.pepper_text_file}</p>
-                        </div>
-                    `;
-                });
+        if (reportData.pepper_text_content) {
+            pepperTextSection.innerHTML = `
+                <div class=" p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-3 text-indigo-300">Pepper Raw Output</h3>
+                    <div class="bg-black p-4 rounded overflow-x-auto max-h-96">
+                        <pre class="text-green-400 font-mono text-sm whitespace-pre-wrap">${reportData.pepper_text_content}</pre>
+                    </div>
+                    <p class="mt-3 text-sm text-gray-400">
+                        File: ${reportData.pepper_text_file || 'N/A'}
+                    </p>
+                </div>
+            `;
+        } else if (reportData.pepper_text_file) {
+            pepperTextSection.innerHTML = `
+                <div class=" p-4 rounded-lg">
+                    <p class="text-yellow-400">Pepper text file exists but content not embedded in report.</p>
+                    <p class="text-gray-400">File path: ${reportData.pepper_text_file}</p>
+                    <p class="text-sm text-gray-500 mt-2">Note: Due to browser security restrictions, the file cannot be loaded directly. The content should be embedded during report generation.</p>
+                </div>
+            `;
         } else {
             pepperTextSection.innerHTML = `
-                <div class="bg-gray-800 p-4 rounded-lg">
+                <div class=" p-4 rounded-lg">
                     <p class="text-gray-400">No pepper text output available.</p>
                 </div>
             `;
@@ -2230,7 +2401,7 @@ class MalwareAnalyzer:
                     </div>` : 
                     (reportData.floss_results.output ?
                         `<h3 class="text-lg font-semibold mb-2">FLOSS Output</h3>
-                        <div class="bg-gray-800 p-3 rounded max-h-40 overflow-y-auto">
+                        <div class=" p-3 rounded max-h-40 overflow-y-auto">
                             ${reportData.floss_results.output.map(line => `
                                 <div class="mb-1">
                                     <p class="font-mono text-sm">${line || 'N/A'}</p>
@@ -2303,24 +2474,9 @@ class MalwareAnalyzer:
     </script>
 </body>
 </html>
-            """
+"""
 
-            # Generate HTML report
-            with open(html_file, 'w') as f:
-                html_content = html_template.replace('[ReportData]', json.dumps(self.results, indent=2))
-                f.write(html_content)
 
-            self.logger.info(f"Reports generated: JSON ({json_file}), HTML ({html_file})")
-            return {'json': json_file, 'html': html_file}
-        except IOError as e:
-            self.logger.error(f"File I/O error generating report: {str(e)}")
-            return None
-        except json.JSONDecodeError as e:
-            self.logger.error(f"JSON serialization error: {str(e)}")
-            return None
-        except Exception as e:
-            self.logger.error(f"Unexpected error generating report: {str(e)}")
-            return None
 
 class ProcessMonitor:
     """Basic behavioral analysis monitor"""

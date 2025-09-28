@@ -40,14 +40,42 @@ class SimpleMalwareAnalyzer:
         }
 
     def _print(self, message, section_header=False, force_show=False):
-        """Conditional printing based on verbose/silent modes"""
+        """Conditional printing based on verbose/silent modes with enhanced UI"""
         if self.silent and not force_show:
             return
-            
+
+        # ANSI color codes
+        RED = '\033[91m'
+        GREEN = '\033[92m'
+        YELLOW = '\033[93m'
+        BLUE = '\033[94m'
+        MAGENTA = '\033[95m'
+        CYAN = '\033[96m'
+        BOLD = '\033[1m'
+        RESET = '\033[0m'
+
+        # Section icons and colors
+        section_styles = {
+            'FILE INFORMATION': (BLUE, '📂'),
+            'FILE HASHES': (CYAN, '🔑'),
+            'EXTRACTED STRINGS': (YELLOW, '📝'),
+            'CLAMAV SCAN': (RED, '🦠'),
+            'YARA SCAN': (MAGENTA, '🧬'),
+            'PE ANALYSIS': (GREEN, '📦'),
+            'CAPA ANALYSIS': (CYAN, '🎯'),
+            'FLOSS ANALYSIS': (YELLOW, '🧵'),
+            'VIRUSTOTAL CHECK': (BLUE, '🌐'),
+            'PEPPER ANALYSIS': (MAGENTA, '🌶️'),
+            'BASIC BEHAVIORAL ANALYSIS': (RED, '🔍')
+        }
+
         if section_header and not self.silent:
-            print("\n" + "-" * 40)
-            print(message)
-            print("-" * 40)
+            style = section_styles.get(message, (CYAN, '📋'))
+            color, icon = style
+            header_line = "=" * 60
+            print(f"\n{color}{BOLD}{header_line}{RESET}")
+            print(f"{color}{BOLD}{icon} {message}{RESET}")
+            print(f"{color}{BOLD}{header_line}{RESET}")
         elif not self.silent:
             print(message)
 
@@ -65,10 +93,23 @@ class SimpleMalwareAnalyzer:
 
     def run_analysis(self):
         """Run all analysis steps and print results to terminal"""
+        # ANSI color codes
+        RED = '\033[91m'
+        GREEN = '\033[92m'
+        YELLOW = '\033[93m'
+        BLUE = '\033[94m'
+        MAGENTA = '\033[95m'
+        CYAN = '\033[96m'
+        BOLD = '\033[1m'
+        RESET = '\033[0m'
+
         if not self.silent:
-            print("=" * 80)
-            print(f"STARTING ANALYSIS OF: {os.path.basename(self.file_path)}")
-            print("=" * 80)
+            print(f"\n{CYAN}{BOLD}{'=' * 80}{RESET}")
+            print(f"{CYAN}{BOLD}🔬 STARTING MALWARE ANALYSIS{RESET}")
+            print(f"{BLUE}{BOLD}📁 Target File:{RESET} {os.path.basename(self.file_path)}")
+            print(f"{YELLOW}{BOLD}📊 File Size:{RESET} {self.file_size:,} bytes")
+            print(f"{MAGENTA}{BOLD}🕒 Started at:{RESET} {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+            print(f"{CYAN}{BOLD}{'=' * 80}{RESET}")
         
         try:
             if self.file_size > CONFIG['MAX_FILE_SIZE']:
@@ -104,16 +145,24 @@ class SimpleMalwareAnalyzer:
             
             # Show final results (always shown, even in silent mode)
             self.show_final_results()
-            
+
             if not self.silent:
-                print("\n" + "=" * 80)
-                print("ANALYSIS COMPLETED")
-                print("=" * 80)
+                # ANSI color codes
+                GREEN = '\033[92m'
+                BOLD = '\033[1m'
+                RESET = '\033[0m'
+
+                print(f"\n{GREEN}{BOLD}{'=' * 80}{RESET}")
+                print(f"{GREEN}{BOLD}✅ ANALYSIS COMPLETED SUCCESSFULLY{RESET}")
+                print(f"{GREEN}{BOLD}{'=' * 80}{RESET}")
             
             return self.results
             
         except Exception as e:
-            error_msg = f"ERROR: {str(e)}"
+            RED = '\033[91m'
+            BOLD = '\033[1m'
+            RESET = '\033[0m'
+            error_msg = f"{RED}{BOLD}💥 ERROR:{RESET} {RED}{str(e)}{RESET}"
             self._print(error_msg, force_show=True)
             self.results['error'] = str(e)
             return self.results
@@ -234,8 +283,10 @@ class SimpleMalwareAnalyzer:
         self._print("CLAMAV SCAN", section_header=True)
         
         try:
+            whatis_clamav = "ClamAV is an open-source antivirus engine used to detect viruses, malware, and other malicious threats within files."
             clamscan_cmd = ['clamscan', '--no-summary', self.file_path]
             self._print(f"Running: {' '.join(clamscan_cmd)}")
+            self._print(f"INFO: {whatis_clamav}")
             
             result = subprocess.run(clamscan_cmd, 
                                 stdout=subprocess.PIPE, 
@@ -258,9 +309,15 @@ class SimpleMalwareAnalyzer:
                     'signature': signature,
                     'score': 3
                 })
-                self._print(f"INFECTED: {signature}")
+                RED = '\033[91m'
+                BOLD = '\033[1m'
+                RESET = '\033[0m'
+                self._print(f"{RED}{BOLD}🚨 INFECTED:{RESET} {RED}{signature}{RESET}")
             else:
-                self._print("CLEAN: No threats found")
+                GREEN = '\033[92m'
+                BOLD = '\033[1m'
+                RESET = '\033[0m'
+                self._print(f"{GREEN}{BOLD}✅ CLEAN:{RESET} No threats found")
                 
         except Exception as e:
             self._print(f"ClamAV error: {str(e)}")
@@ -279,10 +336,13 @@ class SimpleMalwareAnalyzer:
             matches = rules.match(self.file_path)
             
             if matches:
-                self._print(f"Found {len(matches)} YARA rule matches:")
+                MAGENTA = '\033[95m'
+                BOLD = '\033[1m'
+                RESET = '\033[0m'
+                self._print(f"{MAGENTA}{BOLD}🎯 Found {len(matches)} YARA rule matches:{RESET}")
                 for match in matches:
-                    self._print(f"  - {match.rule}: {match.meta.get('description', 'No description')}")
-                    
+                    self._print(f"  {MAGENTA}•{RESET} {BOLD}{match.rule}{RESET}: {match.meta.get('description', 'No description')}")
+
                     # Add to detections
                     self.results['detections'].append({
                         'type': 'yara',
@@ -290,13 +350,16 @@ class SimpleMalwareAnalyzer:
                         'description': match.meta.get('description', ''),
                         'score': 2
                     })
-                    
+
                     if self.verbose and match.strings:
                         self._print("    Strings matched:")
                         for string in match.strings:
                             self._print(f"      {string[1]}: {string[2]}")
             else:
-                self._print("No YARA rule matches found")
+                GREEN = '\033[92m'
+                BOLD = '\033[1m'
+                RESET = '\033[0m'
+                self._print(f"{GREEN}{BOLD}✅ No YARA rule matches found{RESET}")
                 
         except yara.Error as e:
             self._print(f"YARA compilation error: {str(e)}")
@@ -380,7 +443,14 @@ class SimpleMalwareAnalyzer:
         try:
             capa_cmd = ['capa', '-vv', '-r', 'capa-rules', '--signatures', 'capa/sigs/', self.file_path]
             self._print(f"Running: {' '.join(capa_cmd)}")
-            
+            whatis_capa = """
+Capa detects potentially malicious capabilities in executables: PE, ELF, .NET. So it will find things such as Att&ck tactics, or suspicious capabilities such as:
+
+    check for OutputDebugString error
+    run as a service
+    create process
+"""
+            self._print(f"INFO: {whatis_capa}")
             result = subprocess.run(
                 capa_cmd,
                 stdout=subprocess.PIPE,
@@ -401,10 +471,13 @@ class SimpleMalwareAnalyzer:
                 lines = result.stdout.split('\n')
                 capabilities = [line for line in lines if line.startswith('+')]
                 if capabilities:
-                    self._print("Capabilities found:")
+                    CYAN = '\033[96m'
+                    BOLD = '\033[1m'
+                    RESET = '\033[0m'
+                    self._print(f"{CYAN}{BOLD}🎯 Capabilities found:{RESET}")
                     for cap in capabilities:
-                        self._print(f"  {cap}")
-                        
+                        self._print(f"  {CYAN}•{RESET} {cap[1:].strip()}")
+
                         # Add to detections
                         self.results['detections'].append({
                             'type': 'capa',
@@ -423,7 +496,10 @@ class SimpleMalwareAnalyzer:
         
         try:
             floss_cmd = ['floss', '--only', 'stack', 'tight', '--', self.file_path]
+            whatis_floss = """
+FLOSS is a tool that will try to find obfuscated strings inside executables using different techniques."""
             self._print(f"Running: {' '.join(floss_cmd)}")
+            self._print(f"INFO: {whatis_floss}")
             
             result = subprocess.run(
                 floss_cmd,
@@ -481,6 +557,7 @@ class SimpleMalwareAnalyzer:
                 "x-apikey": CONFIG['VT_API_KEY'],
                 "User-Agent": "MalwareScanner/1.0"
             }
+
             
             self._print(f"Querying VirusTotal API...")
             response = requests.get(url, headers=headers, timeout=30)
@@ -490,10 +567,20 @@ class SimpleMalwareAnalyzer:
                 stats = result['data']['attributes']['last_analysis_stats']
                 detections = stats['malicious']
                 total = sum(stats.values())
-                
-                self._print(f"Detections: {detections}/{total}")
-                self._print(f"Permalink: https://www.virustotal.com/gui/file/{file_hash}")
-                
+
+                BLUE = '\033[94m'
+                BOLD = '\033[1m'
+                RESET = '\033[0m'
+
+                if detections > 0:
+                    RED = '\033[91m'
+                    self._print(f"{RED}{BOLD}🚨 Detections: {detections}/{total}{RESET}")
+                else:
+                    GREEN = '\033[92m'
+                    self._print(f"{GREEN}{BOLD}✅ Detections: {detections}/{total}{RESET}")
+
+                self._print(f"{BLUE}{BOLD}🔗 Permalink:{RESET} https://www.virustotal.com/gui/file/{file_hash}")
+
                 # Add to detections
                 if detections > 0:
                     vt_score = min(detections, 10)  # Cap at 10 points
@@ -503,16 +590,22 @@ class SimpleMalwareAnalyzer:
                         'detections': f"{detections}/{total}",
                         'score': vt_score
                     })
-                
+
                 if self.verbose and detections > 0:
                     self._print("\nDetection details:")
                     for engine, result in result['data']['attributes']['last_analysis_results'].items():
                         if result['category'] == 'malicious':
                             self._print(f"  {engine}: {result['result']}")
             elif response.status_code == 404:
-                self._print("File not found in VirusTotal database")
+                YELLOW = '\033[93m'
+                BOLD = '\033[1m'
+                RESET = '\033[0m'
+                self._print(f"{YELLOW}{BOLD}📝 File not found in VirusTotal database{RESET}")
             else:
-                self._print(f"VirusTotal API error: HTTP {response.status_code}")
+                RED = '\033[91m'
+                BOLD = '\033[1m'
+                RESET = '\033[0m'
+                self._print(f"{RED}{BOLD}❌ VirusTotal API error: HTTP {response.status_code}{RESET}")
                 
         except requests.exceptions.Timeout:
             self._print("VirusTotal request timeout")
@@ -521,7 +614,10 @@ class SimpleMalwareAnalyzer:
 
     def run_pepper_analysis(self):
         """Run Pepper analysis on the file"""
+        whatis_pepper = """PEpper checks some basic stuff inside the executable (binary data, entropy, URLs and IPs, some yara rules)."""
         self._print("PEPPER ANALYSIS", section_header=True)
+        self._print(f"INFO: {whatis_pepper}")
+        
         
         try:
             pepper_cmd = ['python3', 'pepper.py', self.file_path]
@@ -596,35 +692,130 @@ class SimpleMalwareAnalyzer:
             self.results['verdict'] = 'CLEAN'
 
     def show_final_results(self):
-        """Show final results (always shown, even in silent mode)"""
-        print("\n" + "=" * 60)
-        print("FINAL RESULTS")
-        print("=" * 60)
-        print(f"File: {os.path.basename(self.file_path)}")
-        print(f"Verdict: {self.results['verdict']}")
-        print(f"Malicious Score: {self.results['score']} (Threshold: {CONFIG['THRESHOLD_SCORE']})")
-        
+        """Show final results with enhanced UI (always shown, even in silent mode)"""
+        # ANSI color codes
+        RED = '\033[91m'
+        GREEN = '\033[92m'
+        YELLOW = '\033[93m'
+        BLUE = '\033[94m'
+        MAGENTA = '\033[95m'
+        CYAN = '\033[96m'
+        BOLD = '\033[1m'
+        RESET = '\033[0m'
+
+        # Verdict colors and descriptions
+        verdict_info = {
+            'HIGHLY_MALICIOUS': {
+                'color': RED,
+                'icon': '🚨',
+                'description': 'HIGH RISK - This file exhibits multiple malicious indicators and should be quarantined immediately.'
+            },
+            'MALICIOUS': {
+                'color': RED,
+                'icon': '⚠️',
+                'description': 'MALICIOUS - This file contains malicious code and should not be executed.'
+            },
+            'SUSPICIOUS': {
+                'color': YELLOW,
+                'icon': '🤔',
+                'description': 'SUSPICIOUS - This file shows some concerning behavior but may be legitimate.'
+            },
+            'CLEAN': {
+                'color': GREEN,
+                'icon': '✅',
+                'description': 'CLEAN - No malicious indicators detected. File appears safe.'
+            },
+            'UNKNOWN': {
+                'color': BLUE,
+                'icon': '❓',
+                'description': 'UNKNOWN - Unable to determine file safety. Manual review recommended.'
+            }
+        }
+
+        verdict = self.results['verdict']
+        info = verdict_info.get(verdict, verdict_info['UNKNOWN'])
+
+        print("\n" + "=" * 80)
+        print(f"{BOLD}{CYAN}🔍 MALWARE ANALYSIS FINAL RESULTS{RESET}")
+        print("=" * 80)
+        print(f"{BOLD}File:{RESET} {os.path.basename(self.file_path)}")
+        print(f"{BOLD}Analysis Time:{RESET} {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+
+        # Verdict with color and icon
+        print(f"\n{BOLD}Verdict:{RESET} {info['color']}{info['icon']} {verdict}{RESET}")
+        print(f"{BOLD}Description:{RESET} {info['description']}")
+
+        # Score with visual bar
+        score = self.results['score']
+        threshold = CONFIG['THRESHOLD_SCORE']
+        score_percentage = min(100, (score / max(threshold, 1)) * 100)
+
+        print(f"\n{BOLD}Malicious Score:{RESET} {score}/{threshold} ({score_percentage:.1f}%)")
+
+        # Visual score bar
+        bar_length = 40
+        filled_length = int(bar_length * score_percentage / 100)
+        bar_color = RED if score >= threshold * 1.5 else YELLOW if score >= threshold else GREEN
+        bar = "█" * filled_length + "░" * (bar_length - filled_length)
+        print(f"{bar_color}[{bar}]{RESET}")
+
         if self.results['detections']:
-            print("\nDetections found:")
-            for detection in self.results['detections']:
+            print(f"\n{BOLD}🚨 Detection Details ({len(self.results['detections'])} found):{RESET}")
+            print("-" * 60)
+
+            for i, detection in enumerate(self.results['detections'], 1):
                 source = detection.get('source', 'unknown')
                 dtype = detection.get('type', 'unknown')
-                score = detection.get('score', 0)
-                
-                if dtype == 'antivirus' and 'signature' in detection:
-                    print(f"  - {source}: {detection['signature']} (+{score})")
-                elif dtype == 'yara':
-                    print(f"  - YARA: {detection['rule']} (+{score})")
-                elif dtype == 'suspicious_import':
-                    print(f"  - Import: {detection['dll']}.{detection['function']} (+{score})")
-                elif dtype in ['suspicious_strings', 'obfuscated_strings']:
-                    print(f"  - {dtype}: {detection['count']} found (+{score})")
+                score_points = detection.get('score', 0)
+
+                # Color code based on severity
+                if score_points >= 3:
+                    det_color = RED
+                    severity_icon = "🔴"
+                elif score_points >= 2:
+                    det_color = YELLOW
+                    severity_icon = "🟡"
                 else:
-                    print(f"  - {dtype}: (+{score})")
+                    det_color = BLUE
+                    severity_icon = "🔵"
+
+                print(f"{i:2d}. {severity_icon} {det_color}{BOLD}{dtype.upper()}{RESET} (+{score_points} points)")
+
+                if dtype == 'antivirus' and 'signature' in detection:
+                    print(f"    └─ {source.upper()}: {detection['signature']}")
+                elif dtype == 'yara':
+                    desc = detection.get('description', 'No description')
+                    print(f"    └─ Rule: {detection['rule']}")
+                    if desc != 'No description':
+                        print(f"    └─ Description: {desc}")
+                elif dtype == 'suspicious_import':
+                    print(f"    └─ {detection['dll']}.{detection['function']} ({detection.get('category', 'unknown')})")
+                elif dtype in ['suspicious_strings', 'obfuscated_strings']:
+                    print(f"    └─ {detection['count']} suspicious strings detected")
+                elif dtype == 'capa':
+                    print(f"    └─ Capability: {detection.get('capability', 'unknown')}")
+                elif dtype == 'packing':
+                    print(f"    └─ Section: {detection.get('section', 'unknown')}, Entropy: {detection.get('entropy', 0):.2f}")
+                else:
+                    # Generic detection display
+                    details = []
+                    if 'dll' in detection and 'function' in detection:
+                        details.append(f"{detection['dll']}.{detection['function']}")
+                    if 'section' in detection:
+                        details.append(f"Section: {detection['section']}")
+                    if 'entropy' in detection:
+                        details.append(f"Entropy: {detection['entropy']:.2f}")
+                    if 'description' in detection:
+                        details.append(detection['description'])
+
+                    if details:
+                        for detail in details:
+                            print(f"    └─ {detail}")
         else:
-            print("No detections found")
-        
-        print("=" * 60)
+            print(f"\n{BOLD}{GREEN}✅ No detections found{RESET}")
+            print("   The file appears to be clean based on the analysis performed.")
+
+        print("\n" + "=" * 80)
 
 def main():
     parser = argparse.ArgumentParser(
@@ -636,13 +827,16 @@ def main():
     args = parser.parse_args()
     
     if args.verbose and args.silent:
-        print("Error: Cannot use both verbose and silent modes together")
+        RED = '\033[91m'
+        BOLD = '\033[1m'
+        RESET = '\033[0m'
+        print(f"{RED}{BOLD}❌ Error:{RESET} {RED}Cannot use both verbose and silent modes together{RESET}")
         sys.exit(1)
-    
+
     if os.path.isfile(args.file):
         analyzer = SimpleMalwareAnalyzer(args.file, verbose=args.verbose, silent=args.silent)
         results = analyzer.run_analysis()
-        
+
         # Return appropriate exit code based on verdict
         if results['verdict'] in ['MALICIOUS', 'HIGHLY_MALICIOUS']:
             sys.exit(2)
@@ -651,7 +845,10 @@ def main():
         else:
             sys.exit(0)
     else:
-        print(f"Error: {args.file} does not exist or is not a file")
+        RED = '\033[91m'
+        BOLD = '\033[1m'
+        RESET = '\033[0m'
+        print(f"{RED}{BOLD}❌ Error:{RESET} {RED}{args.file} does not exist or is not a file{RESET}")
         sys.exit(1)
 
 if __name__ == '__main__':

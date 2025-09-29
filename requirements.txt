@@ -13,6 +13,7 @@ cffi==1.17.1
 charset-normalizer==3.4.1
 click==8.1.8
 colorama==0.4.6
+colorclass==2.2.2
 contourpy==1.3.1
 cryptography==44.0.2
 cxxfilt==0.3.0
@@ -21,6 +22,7 @@ dataset==1.6.2
 decorator==5.2.1
 dncil==1.0.2
 dnfile==0.17.0
+easygui==0.98.3
 executing==2.2.0
 flare-capa==9.2.1
 flare-floss==3.1.1
@@ -53,12 +55,16 @@ matplotlib-inline==0.1.7
 mdurl==0.1.2
 msgpack==1.0.8
 msgspec==0.19.0
+msoffcrypto-tool==5.4.2
 mutf8==1.0.6
 networkx==3.1
 numpy==2.2.4
+olefile==0.47
+oletools @ https://github.com/decalage2/oletools/archive/master.zip#sha256=c61a9ec5ef0a36e21417a89d3a57b64d9c513bc0c49b5f533cfa03e33ed89463
 packaging==24.2
 pandas==2.2.3
 parso==0.8.4
+pcodedmp==1.2.6
 pefile==2024.8.26
 pexpect==4.9.0
 pillow==11.1.0

@@ -18,7 +18,7 @@ CONFIG = {
     'VT_API_KEY': '0bc448f09b38bff5292bd76eb276899c4b0e632fc5aec9c23f9f183c61fca20',
     'YARA_RULES_FILE': './malware_rules.yar',
     'THRESHOLD_SCORE': 5,
-    'MAX_FILE_SIZE': 100 * 1024 * 1024,
+    'MAX_FILE_SIZE': 10000 * 1024 * 1024,
     'CLAMAV_SCAN': True,
     'CAPA_SCAN': True,
     'FLOSS_SCAN': True,

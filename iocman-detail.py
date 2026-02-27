@@ -151,7 +151,7 @@ class EnhancedMalwareAnalyzer:
                 self.run_clamav()
             
             # Add Maldet scan
-            if CONFIG['MALDET_SCAN'] and os.path.exists('/usr/local/maldet/maldet'):
+            if CONFIG['MALDET_SCAN'] and os.path.exists('/usr/local/sbin/maldet'):
                 self.run_maldet()
             
             self.yara_scan()
@@ -391,7 +391,7 @@ class EnhancedMalwareAnalyzer:
             subprocess.run(['cp', self.file_path, temp_path], check=True)
             
             # Run maldet scan
-            maldet_cmd = ['/usr/local/maldet/maldet', '--scan-all', temp_path]
+            maldet_cmd = ['/usr/local/sbin/maldet', '--scan-all', temp_path]
             self._print(f"Running: {' '.join(maldet_cmd)}")
             
             result = subprocess.run(
@@ -1555,7 +1555,7 @@ class EnhancedMalwareAnalyzer:
         # Tool availability
         if not self._check_tool('clamscan'):
             limitations.append("ClamAV not available")
-        if not os.path.exists('/usr/local/maldet/maldet'):
+        if not os.path.exists('/usr/local/sbin/maldet'):
             limitations.append("Linux Malware Detect not installed")
         if not self._check_tool('capa'):
             limitations.append("CAPA not available")

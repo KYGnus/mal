@@ -20,7 +20,9 @@ import time
 CONFIG = {
     'VT_API_KEY': '0bc448f09b38bff5292bd76eb276899c4b0e632fc5aec9c23f9f183c61fca20',
     'YARA_RULES_FILE': './malware_rules.yar',
-    'THRESHOLD_SCORE': 5,
+    'MAX_SCORE': 10,  # Maximum possible score (capped)
+    'MALICIOUS_THRESHOLD': 7,
+    'SUSPICIOUS_THRESHOLD': 4,
     'MAX_FILE_SIZE': 10000 * 1024 * 1024,
     'CLAMAV_SCAN': True,
     'CAPA_SCAN': True,
@@ -44,7 +46,9 @@ class EnhancedMalwareAnalyzer:
         self.silent = silent
         self.file_hash = None
         self.results = {
-            'score': 0,
+            'raw_score': 0,  # Unbounded raw score
+            'normalized_score': 0,  # Score normalized to MAX_SCORE
+            'score_percentage': 0,  # Percentage of max score
             'verdict': 'UNKNOWN',
             'detections': [],
             'context': {},
@@ -117,6 +121,27 @@ class EnhancedMalwareAnalyzer:
             return result.returncode == 0
         except (FileNotFoundError, subprocess.TimeoutExpired, Exception):
             return False
+
+    def _normalize_score(self, raw_score):
+        """
+        Normalize raw score to a 0-MAX_SCORE scale.
+        Uses logarithmic scaling to prevent scores from exceeding MAX_SCORE.
+        """
+        if raw_score <= 0:
+            return 0
+        
+        MAX_SCORE = CONFIG['MAX_SCORE']
+        
+        # Use logarithmic scaling: score = MAX_SCORE * (log(raw_score + 1) / log(MAX_RAW + 1))
+        # This ensures scores gradually approach but never exceed MAX_SCORE
+        # We'll use a max expected raw score of 30 (very high detection count)
+        MAX_EXPECTED_RAW = 30
+        
+        # Calculate normalized score using logarithmic scaling
+        normalized = MAX_SCORE * (math.log(raw_score + 1) / math.log(MAX_EXPECTED_RAW + 1))
+        
+        # Cap at MAX_SCORE
+        return min(round(normalized, 2), MAX_SCORE)
 
     def run_analysis(self):
         """Run all analysis steps and print results to terminal"""
@@ -288,11 +313,14 @@ class EnhancedMalwareAnalyzer:
             # Analyze strings for suspicious content
             suspicious_strings = self._analyze_strings(strings)
             if suspicious_strings:
+                total_suspicious = sum(len(v) for v in suspicious_strings.values())
+                # Scale score based on number of suspicious strings (max 2 points)
+                string_score = min(2, total_suspicious / 50)  # 100+ strings = 2 points
                 self.results['detections'].append({
                     'type': 'suspicious_strings',
-                    'count': sum(len(v) for v in suspicious_strings.values()),
+                    'count': total_suspicious,
                     'details': suspicious_strings,
-                    'score': 2
+                    'score': round(string_score, 2)
                 })
                 
         except Exception as e:
@@ -355,7 +383,7 @@ class EnhancedMalwareAnalyzer:
                     'type': 'antivirus',
                     'source': 'clamav',
                     'signature': signature,
-                    'score': 3
+                    'score': 3  # Max 3 points for AV detection
                 })
                 RED = '\033[91m'
                 BOLD = '\033[1m'
@@ -473,7 +501,7 @@ class EnhancedMalwareAnalyzer:
                         'type': 'yara',
                         'rule': match.rule,
                         'description': match.meta.get('description', ''),
-                        'score': 2
+                        'score': 2  # Each YARA match = 2 points
                     }
                     
                     # Add tags if available
@@ -551,7 +579,7 @@ class EnhancedMalwareAnalyzer:
                             'type': 'packing',
                             'section': name,
                             'entropy': entropy,
-                            'score': 3
+                            'score': 3  # High entropy packing = 3 points
                         }
                         self.results['detections'].append(detection)
                 
@@ -592,12 +620,14 @@ class EnhancedMalwareAnalyzer:
                             # Check for suspicious imports
                             for category, funcs in suspicious_imports.items():
                                 if func in funcs:
+                                    # Score based on category severity
+                                    score = 3 if category in ['process_injection', 'keylogging'] else 2
                                     detection = {
                                         'type': 'suspicious_import',
                                         'dll': dll,
                                         'function': func,
                                         'category': category,
-                                        'score': 2 if category in ['process_injection', 'keylogging'] else 1
+                                        'score': score
                                     }
                                     self.results['detections'].append(detection)
                                     suspicious_found.append({
@@ -659,7 +689,7 @@ class EnhancedMalwareAnalyzer:
                         detection = {
                             'type': 'capa',
                             'capability': capability,
-                            'score': 2
+                            'score': 2  # Each capa capability = 2 points
                         }
                         self.results['detections'].append(detection)
                         capa_findings.append(capability)
@@ -709,10 +739,13 @@ class EnhancedMalwareAnalyzer:
                     # Analyze for suspicious strings
                     suspicious_strings = self._analyze_strings(strings)
                     if suspicious_strings:
+                        total_suspicious = sum(len(v) for v in suspicious_strings.values())
+                        # Score based on number of suspicious obfuscated strings (max 2 points)
+                        obfuscated_score = min(2, total_suspicious / 10)  # 20+ strings = 2 points
                         detection = {
                             'type': 'obfuscated_strings',
-                            'count': sum(len(v) for v in suspicious_strings.values()),
-                            'score': 2
+                            'count': total_suspicious,
+                            'score': round(obfuscated_score, 2)
                         }
                         self.results['detections'].append(detection)
                         
@@ -788,14 +821,14 @@ class EnhancedMalwareAnalyzer:
 
                 self._print(f"{BLUE}{BOLD}🔗 Permalink:{RESET} https://www.virustotal.com/gui/file/{self.file_hash}")
 
-                # Add to detections
+                # Add to detections - scale score based on detection count (max 5 points)
                 if detections > 0:
-                    vt_score = min(detections, 10)  # Cap at 10 points
+                    vt_score = min(5, detections / 10)  # 50+ detections = 5 points
                     self.results['detections'].append({
                         'type': 'antivirus',
                         'source': 'virustotal',
                         'detections': f"{detections}/{total}",
-                        'score': vt_score
+                        'score': round(vt_score, 2)
                     })
 
                 if self.verbose and detections > 0:
@@ -955,13 +988,13 @@ class EnhancedMalwareAnalyzer:
             origin_indicators.append('Office document - potential macro malware')
         
         # Check strings for origin indicators
-        if 'suspicious_strings' in self.results['detections']:
-            strings_details = next((d['details'] for d in self.results['detections'] 
-                                  if d['type'] == 'suspicious_strings'), {})
-            if 'urls' in strings_details:
-                origin_indicators.append('Contains URLs - possible downloader')
-            if 'ips' in strings_details:
-                origin_indicators.append('Contains IP addresses - possible C2 communication')
+        for detection in self.results['detections']:
+            if detection['type'] == 'suspicious_strings' and 'details' in detection:
+                strings_details = detection['details']
+                if 'urls' in strings_details:
+                    origin_indicators.append('Contains URLs - possible downloader')
+                if 'ips' in strings_details:
+                    origin_indicators.append('Contains IP addresses - possible C2 communication')
         
         return ' | '.join(origin_indicators) if origin_indicators else 'Unknown origin'
 
@@ -970,23 +1003,22 @@ class EnhancedMalwareAnalyzer:
         env_indicators = []
         
         # Check for specific indicators
-        if 'suspicious_import' in [d['type'] for d in self.results['detections']]:
-            import_categories = set()
-            for d in self.results['detections']:
-                if d['type'] == 'suspicious_import' and 'category' in d:
-                    import_categories.add(d['category'])
-            
-            if 'process_injection' in import_categories:
-                env_indicators.append('Process injection capabilities')
-            if 'persistence' in import_categories:
-                env_indicators.append('Persistence mechanisms')
-            if 'evasion' in import_categories:
-                env_indicators.append('Evasion techniques')
-            if 'network' in import_categories:
-                env_indicators.append('Network communication')
+        import_categories = set()
+        for detection in self.results['detections']:
+            if detection['type'] == 'suspicious_import' and 'category' in detection:
+                import_categories.add(detection['category'])
+        
+        if 'process_injection' in import_categories:
+            env_indicators.append('Process injection capabilities')
+        if 'persistence' in import_categories:
+            env_indicators.append('Persistence mechanisms')
+        if 'evasion' in import_categories:
+            env_indicators.append('Evasion techniques')
+        if 'network' in import_categories:
+            env_indicators.append('Network communication')
         
         # Check for packers
-        if any(d['type'] == 'packing' for d in self.results['detections']):
+        if any(detection['type'] == 'packing' for detection in self.results['detections']):
             env_indicators.append('Packed/obfuscated')
         
         return ' | '.join(env_indicators) if env_indicators else 'Standard execution environment'
@@ -995,9 +1027,9 @@ class EnhancedMalwareAnalyzer:
         """Assess current threat landscape based on detections"""
         threat_level = 'Low'
         
-        # Count detections by severity
-        high_sev = sum(1 for d in self.results['detections'] if d.get('score', 0) >= 3)
-        med_sev = sum(1 for d in self.results['detections'] if d.get('score', 0) == 2)
+        # Count detections by severity (using normalized scores)
+        high_sev = sum(1 for detection in self.results['detections'] if detection.get('score', 0) >= 2.5)
+        med_sev = sum(1 for detection in self.results['detections'] if 1.5 <= detection.get('score', 0) < 2.5)
         
         if high_sev >= 2:
             threat_level = 'Critical'
@@ -1010,9 +1042,9 @@ class EnhancedMalwareAnalyzer:
         
         # Check for specific threat families
         threat_families = []
-        for d in self.results['detections']:
-            if d['type'] == 'antivirus' and 'signature' in d:
-                threat_families.append(d['signature'].split('.')[0])
+        for detection in self.results['detections']:
+            if detection['type'] == 'antivirus' and 'signature' in detection:
+                threat_families.append(detection['signature'].split('.')[0])
         
         if threat_families:
             return f"{threat_level} - Potential families: {', '.join(set(threat_families[:3]))}"
@@ -1024,24 +1056,24 @@ class EnhancedMalwareAnalyzer:
         targets = []
         
         # Check for system-level interactions
-        if any(d['type'] == 'suspicious_import' and d.get('category') in ['process_injection', 'persistence'] 
-               for d in self.results['detections']):
+        if any(detection['type'] == 'suspicious_import' and detection.get('category') in ['process_injection', 'persistence'] 
+               for detection in self.results['detections']):
             targets.append('System-level')
         
         # Check for data theft capabilities
-        crypto_imports = any(d['type'] == 'suspicious_import' and d.get('category') == 'crypto' 
-                            for d in self.results['detections'])
+        crypto_imports = any(detection['type'] == 'suspicious_import' and detection.get('category') == 'crypto' 
+                            for detection in self.results['detections'])
         if crypto_imports:
             targets.append('Data theft')
         
         # Check for keylogging
-        if any(d['type'] == 'suspicious_import' and d.get('category') == 'keylogging' 
-               for d in self.results['detections']):
+        if any(detection['type'] == 'suspicious_import' and detection.get('category') == 'keylogging' 
+               for detection in self.results['detections']):
             targets.append('Credential harvesting')
         
         # Check for network capabilities
-        if any(d['type'] == 'suspicious_import' and d.get('category') == 'network' 
-               for d in self.results['detections']):
+        if any(detection['type'] == 'suspicious_import' and detection.get('category') == 'network' 
+               for detection in self.results['detections']):
             targets.append('Network propagation')
         
         return ' | '.join(targets) if targets else 'General purpose'
@@ -1084,12 +1116,12 @@ class EnhancedMalwareAnalyzer:
         
         # Check detections against family patterns
         all_strings = []
-        for d in self.results['detections']:
-            if d['type'] == 'suspicious_strings' and 'details' in d:
-                for category, strings in d['details'].items():
+        for detection in self.results['detections']:
+            if detection['type'] == 'suspicious_strings' and 'details' in detection:
+                for category, strings in detection['details'].items():
                     all_strings.extend(strings)
-            elif d['type'] == 'antivirus' and 'signature' in d:
-                all_strings.append(d['signature'].lower())
+            elif detection['type'] == 'antivirus' and 'signature' in detection:
+                all_strings.append(detection['signature'].lower())
         
         all_text = ' '.join(all_strings).lower()
         
@@ -1105,15 +1137,15 @@ class EnhancedMalwareAnalyzer:
         
         # Group detections by type
         detections_by_type = defaultdict(list)
-        for d in self.results['detections']:
-            detections_by_type[d['type']].append(d)
+        for detection in self.results['detections']:
+            detections_by_type[detection['type']].append(detection)
         
         # Look for overlapping indicators
         if len(detections_by_type) >= 3:
             similar.append('Multiple detection sources - increased confidence')
         
         # Check if multiple AV engines detected
-        av_detections = [d for d in self.results['detections'] if d['type'] == 'antivirus']
+        av_detections = [detection for detection in self.results['detections'] if detection['type'] == 'antivirus']
         if len(av_detections) >= 2:
             similar.append(f"Detected by {len(av_detections)} antivirus engines")
         
@@ -1124,15 +1156,15 @@ class EnhancedMalwareAnalyzer:
         patterns = []
         
         # Check for obfuscation techniques
-        if any(d['type'] == 'packing' for d in self.results['detections']):
+        if any(detection['type'] == 'packing' for detection in self.results['detections']):
             patterns.append('Uses packing - common evasion technique')
         
-        if any(d['type'] == 'obfuscated_strings' for d in self.results['detections']):
+        if any(detection['type'] == 'obfuscated_strings' for detection in self.results['detections']):
             patterns.append('Uses string obfuscation')
         
         # Check for anti-analysis techniques
-        evasion_imports = [d for d in self.results['detections'] 
-                          if d['type'] == 'suspicious_import' and d.get('category') == 'evasion']
+        evasion_imports = [detection for detection in self.results['detections'] 
+                          if detection['type'] == 'suspicious_import' and detection.get('category') == 'evasion']
         if evasion_imports:
             patterns.append('Includes anti-debugging techniques')
         
@@ -1150,7 +1182,7 @@ class EnhancedMalwareAnalyzer:
             fp_risk_factors += 1
         
         # Check if only one detection source
-        if len([d for d in self.results['detections'] if d.get('score', 0) > 0]) == 1:
+        if len([detection for detection in self.results['detections'] if detection.get('score', 0) > 0]) == 1:
             fp_risk_factors += 2
         
         # Check for generic detections
@@ -1204,20 +1236,20 @@ class EnhancedMalwareAnalyzer:
         }
         
         # Categorize suspicious imports
-        for d in self.results['detections']:
-            if d['type'] == 'suspicious_import' and 'function' in d:
-                func = d['function']
-                category = d.get('category', 'unknown')
+        for detection in self.results['detections']:
+            if detection['type'] == 'suspicious_import' and 'function' in detection:
+                func = detection['function']
+                category = detection.get('category', 'unknown')
                 
                 # Find the correct category based on function name
                 for cat, functions in api_categories.items():
                     if func in functions:
-                        api_breakdown[cat].append(f"{d.get('dll', '')}.{func}")
+                        api_breakdown[cat].append(f"{detection.get('dll', '')}.{func}")
                         break
                 else:
                     # If not found in extended list, use original category
                     if category in api_breakdown:
-                        api_breakdown[category].append(f"{d.get('dll', '')}.{func}")
+                        api_breakdown[category].append(f"{detection.get('dll', '')}.{func}")
         
         self.results['api_intent_breakdown'] = api_breakdown
         
@@ -1280,9 +1312,9 @@ class EnhancedMalwareAnalyzer:
             'execution': 'Execution'
         }
         
-        for d in self.results['detections']:
-            if d['type'] == 'suspicious_import' and 'category' in d:
-                category = d['category']
+        for detection in self.results['detections']:
+            if detection['type'] == 'suspicious_import' and 'category' in detection:
+                category = detection['category']
                 if category in tactic_mapping:
                     for tactic in tactic_mapping[category].split(', '):
                         tactics.add(tactic)
@@ -1310,9 +1342,9 @@ class EnhancedMalwareAnalyzer:
             'URLDownloadToFile': 'T1105 - Ingress Tool Transfer'
         }
         
-        for d in self.results['detections']:
-            if d['type'] == 'suspicious_import' and 'function' in d:
-                func = d['function']
+        for detection in self.results['detections']:
+            if detection['type'] == 'suspicious_import' and 'function' in detection:
+                func = detection['function']
                 if func in technique_mapping:
                     techniques.append(technique_mapping[func])
         
@@ -1324,25 +1356,25 @@ class EnhancedMalwareAnalyzer:
         impact_factors = []
         
         # Check for destructive capabilities
-        if any(d['type'] == 'packing' for d in self.results['detections']):
+        if any(detection['type'] == 'packing' for detection in self.results['detections']):
             impact_score += 1
             impact_factors.append('Code obfuscation')
         
         # Check for persistence
-        if any(d['type'] == 'suspicious_import' and d.get('category') == 'persistence' 
-               for d in self.results['detections']):
+        if any(detection['type'] == 'suspicious_import' and detection.get('category') == 'persistence' 
+               for detection in self.results['detections']):
             impact_score += 2
             impact_factors.append('Persistence mechanisms')
         
         # Check for data theft
-        if any(d['type'] == 'suspicious_import' and d.get('category') in ['keylogging', 'crypto'] 
-               for d in self.results['detections']):
+        if any(detection['type'] == 'suspicious_import' and detection.get('category') in ['keylogging', 'crypto'] 
+               for detection in self.results['detections']):
             impact_score += 2
             impact_factors.append('Data theft capabilities')
         
         # Check for network propagation
-        if any(d['type'] == 'suspicious_import' and d.get('category') == 'network' 
-               for d in self.results['detections']):
+        if any(detection['type'] == 'suspicious_import' and detection.get('category') == 'network' 
+               for detection in self.results['detections']):
             impact_score += 2
             impact_factors.append('Network propagation')
         
@@ -1375,8 +1407,8 @@ class EnhancedMalwareAnalyzer:
         
         # Check for exploit capabilities
         exploit_imports = ['CreateRemoteThread', 'VirtualAllocEx', 'WriteProcessMemory']
-        for d in self.results['detections']:
-            if d['type'] == 'suspicious_import' and d.get('function') in exploit_imports:
+        for detection in self.results['detections']:
+            if detection['type'] == 'suspicious_import' and detection.get('function') in exploit_imports:
                 propagation.append('Process injection/exploitation')
                 break
         
@@ -1395,7 +1427,7 @@ class EnhancedMalwareAnalyzer:
         recommendations = []
         
         # YARA rules
-        if any(d['type'] == 'packing' for d in self.results['detections']):
+        if any(detection['type'] == 'packing' for detection in self.results['detections']):
             recommendations.append({
                 'type': 'yara',
                 'rule': 'Create YARA rule for packed sections with high entropy',
@@ -1403,8 +1435,8 @@ class EnhancedMalwareAnalyzer:
             })
         
         # Behavioral detection
-        if any(d['type'] == 'suspicious_import' and d.get('category') == 'process_injection' 
-            for d in self.results['detections']):
+        if any(detection['type'] == 'suspicious_import' and detection.get('category') == 'process_injection' 
+            for detection in self.results['detections']):
             recommendations.append({
                 'type': 'behavioral',
                 'rule': 'Monitor for CreateRemoteThread and WriteProcessMemory calls',
@@ -1413,12 +1445,12 @@ class EnhancedMalwareAnalyzer:
         
         # Network detection
         network_indicators = []
-        for d in self.results['detections']:
-            if d['type'] == 'suspicious_strings' and 'details' in d:
-                if 'urls' in d['details']:
-                    network_indicators.extend(d['details']['urls'])
-                if 'ips' in d['details']:
-                    network_indicators.extend(d['details']['ips'])
+        for detection in self.results['detections']:
+            if detection['type'] == 'suspicious_strings' and 'details' in detection:
+                if 'urls' in detection['details']:
+                    network_indicators.extend(detection['details']['urls'])
+                if 'ips' in detection['details']:
+                    network_indicators.extend(detection['details']['ips'])
         
         if network_indicators:
             recommendations.append({
@@ -1428,8 +1460,8 @@ class EnhancedMalwareAnalyzer:
             })
         
         # Endpoint detection
-        if any(d['type'] == 'suspicious_import' and d.get('category') == 'persistence' 
-            for d in self.results['detections']):
+        if any(detection['type'] == 'suspicious_import' and detection.get('category') == 'persistence' 
+            for detection in self.results['detections']):
             recommendations.append({
                 'type': 'endpoint',
                 'rule': 'Monitor registry Run keys and scheduled tasks',
@@ -1437,8 +1469,8 @@ class EnhancedMalwareAnalyzer:
             })
         
         # Keylogging detection
-        if any(d['type'] == 'suspicious_import' and d.get('category') == 'keylogging' 
-            for d in self.results['detections']):
+        if any(detection['type'] == 'suspicious_import' and detection.get('category') == 'keylogging' 
+            for detection in self.results['detections']):
             recommendations.append({
                 'type': 'endpoint',
                 'rule': 'Monitor for keyboard hooks and GetAsyncKeyState calls',
@@ -1446,8 +1478,8 @@ class EnhancedMalwareAnalyzer:
             })
         
         # Process injection detection
-        if any(d['type'] == 'suspicious_import' and d.get('category') == 'process_injection' 
-            for d in self.results['detections']):
+        if any(detection['type'] == 'suspicious_import' and detection.get('category') == 'process_injection' 
+            for detection in self.results['detections']):
             recommendations.append({
                 'type': 'endpoint',
                 'rule': 'Enable process creation auditing and monitor cross-process memory allocation',
@@ -1473,12 +1505,12 @@ class EnhancedMalwareAnalyzer:
         }
         
         # Multiple detection sources
-        source_types = set(d['type'] for d in self.results['detections'])
+        source_types = set(detection['type'] for detection in self.results['detections'])
         confidence_factors['multiple_sources'] = min(len(source_types) * 0.2, 0.8)
         
-        # Severity consistency
-        high_sev = sum(1 for d in self.results['detections'] if d.get('score', 0) >= 3)
-        med_sev = sum(1 for d in self.results['detections'] if d.get('score', 0) == 2)
+        # Severity consistency (using normalized scores)
+        high_sev = sum(1 for detection in self.results['detections'] if detection.get('score', 0) >= 2.5)
+        med_sev = sum(1 for detection in self.results['detections'] if 1.5 <= detection.get('score', 0) < 2.5)
         
         if high_sev > 0:
             confidence_factors['severity_consistency'] = 0.8
@@ -1575,7 +1607,7 @@ class EnhancedMalwareAnalyzer:
             limitations.append("Large file size may affect analysis performance")
         
         # Packed/obfuscated code
-        if any(d['type'] == 'packing' for d in self.results['detections']):
+        if any(detection['type'] == 'packing' for detection in self.results['detections']):
             limitations.append("File appears packed - static analysis may miss hidden behaviors")
         
         self.results['limitations'] = limitations
@@ -1589,27 +1621,36 @@ class EnhancedMalwareAnalyzer:
 
     def determine_verdict(self):
         """Calculate malicious score and determine final verdict"""
-        total_score = 0
-        
-        # Sum up all detection scores
+        # Sum up all detection scores (raw unbounded score)
+        raw_score = 0
         for detection in self.results['detections']:
-            total_score += detection.get('score', 0)
+            raw_score += detection.get('score', 0)
         
-        # Adjust score based on confidence
+        # Store raw score
+        self.results['raw_score'] = round(raw_score, 2)
+        
+        # Normalize score to 0-MAX_SCORE scale
+        normalized_score = self._normalize_score(raw_score)
+        self.results['normalized_score'] = normalized_score
+        
+        # Calculate percentage of max score
+        score_percentage = (normalized_score / CONFIG['MAX_SCORE']) * 100
+        self.results['score_percentage'] = round(score_percentage, 1)
+        
+        # Adjust based on confidence
         confidence = self.results.get('confidence_score', 50) / 100
-        adjusted_score = total_score * confidence
+        adjusted_score = normalized_score * confidence
         
         self.results['score'] = round(adjusted_score, 2)
-        self.results['raw_score'] = total_score
         
-        # Determine verdict based on threshold
-        threshold = CONFIG['THRESHOLD_SCORE']
+        # Determine verdict based on normalized score
+        MAX_SCORE = CONFIG['MAX_SCORE']
+        MALICIOUS_THRESHOLD = CONFIG['MALICIOUS_THRESHOLD']
+        SUSPICIOUS_THRESHOLD = CONFIG['SUSPICIOUS_THRESHOLD']
         
-        if self.results['score'] >= threshold * 1.5:
-            self.results['verdict'] = 'HIGHLY_MALICIOUS'
-        elif self.results['score'] >= threshold:
+        if normalized_score >= MALICIOUS_THRESHOLD:
             self.results['verdict'] = 'MALICIOUS'
-        elif self.results['score'] >= threshold * 0.7:
+        elif normalized_score >= SUSPICIOUS_THRESHOLD:
             self.results['verdict'] = 'SUSPICIOUS'
         else:
             self.results['verdict'] = 'CLEAN'
@@ -1628,11 +1669,6 @@ class EnhancedMalwareAnalyzer:
 
         # Verdict colors and descriptions
         verdict_info = {
-            'HIGHLY_MALICIOUS': {
-                'color': RED,
-                'icon': '🚨',
-                'description': 'HIGH RISK - This file exhibits multiple malicious indicators and should be quarantined immediately.'
-            },
             'MALICIOUS': {
                 'color': RED,
                 'icon': '⚠️',
@@ -1669,18 +1705,26 @@ class EnhancedMalwareAnalyzer:
         print(f"\n{BOLD}Verdict:{RESET} {info['color']}{info['icon']} {verdict}{RESET}")
         print(f"{BOLD}Description:{RESET} {info['description']}")
 
-        # Score with visual bar
-        score = self.results['score']
-        raw_score = self.results.get('raw_score', score)
-        threshold = CONFIG['THRESHOLD_SCORE']
-        score_percentage = min(100, (score / max(threshold, 1)) * 100)
+        # Score with visual bar (using normalized score)
+        normalized_score = self.results['normalized_score']
+        raw_score = self.results['raw_score']
+        max_score = CONFIG['MAX_SCORE']
+        score_percentage = self.results['score_percentage']
 
-        print(f"\n{BOLD}Malicious Score:{RESET} {score}/{threshold} (Raw: {raw_score}) ({score_percentage:.1f}%)")
+        print(f"\n{BOLD}Malicious Score:{RESET} {normalized_score}/{max_score} (Raw: {raw_score}) ({score_percentage:.1f}%)")
 
         # Visual score bar
         bar_length = 40
-        filled_length = int(bar_length * score_percentage / 100)
-        bar_color = RED if score >= threshold * 1.5 else YELLOW if score >= threshold else GREEN
+        filled_length = int(bar_length * normalized_score / max_score)
+        
+        # Choose color based on score
+        if normalized_score >= CONFIG['MALICIOUS_THRESHOLD']:
+            bar_color = RED
+        elif normalized_score >= CONFIG['SUSPICIOUS_THRESHOLD']:
+            bar_color = YELLOW
+        else:
+            bar_color = GREEN
+            
         bar = "█" * filled_length + "░" * (bar_length - filled_length)
         print(f"{bar_color}[{bar}]{RESET}")
 
@@ -1708,11 +1752,13 @@ class EnhancedMalwareAnalyzer:
                 detections_by_type[detection['type']].append(detection)
 
             for det_type, detections in detections_by_type.items():
-                severity_icon = "🔴" if any(d.get('score', 0) >= 3 for d in detections) else "🟡" if any(d.get('score', 0) >= 2 for d in detections) else "🔵"
-                det_color = RED if any(d.get('score', 0) >= 3 for d in detections) else YELLOW if any(d.get('score', 0) >= 2 for d in detections) else BLUE
+                # Determine severity icon and color based on average score
+                avg_score = sum(d.get('score', 0) for d in detections) / len(detections)
+                severity_icon = "🔴" if avg_score >= 2.5 else "🟡" if avg_score >= 1.5 else "🔵"
+                det_color = RED if avg_score >= 2.5 else YELLOW if avg_score >= 1.5 else BLUE
                 
                 total_score = sum(d.get('score', 0) for d in detections)
-                print(f"\n{severity_icon} {det_color}{BOLD}{det_type.upper()}{RESET} (+{total_score} points, {len(detections)} instances)")
+                print(f"\n{severity_icon} {det_color}{BOLD}{det_type.upper()}{RESET} (+{total_score:.1f} points, {len(detections)} instances)")
 
                 for detection in detections[:3]:  # Show first 3 of each type
                     if det_type == 'antivirus':
@@ -1722,11 +1768,14 @@ class EnhancedMalwareAnalyzer:
                         if detection.get('description'):
                             print(f"       └─ {detection['description'][:50]}...")
                     elif det_type == 'suspicious_import':
-                        print(f"    └─ {detection.get('dll', '')}.{detection.get('function', '')} ({detection.get('category', 'unknown')})")
+                        print(f"    └─ {detection.get('dll', '')}.{detection.get('function', '')} ({detection.get('category', 'unknown')}) [score: {detection.get('score', 0)}]")
                     elif det_type == 'packing':
-                        print(f"    └─ Section: {detection.get('section', 'unknown')} (Entropy: {detection.get('entropy', 0):.2f})")
+                        print(f"    └─ Section: {detection.get('section', 'unknown')} (Entropy: {detection.get('entropy', 0):.2f}) [score: {detection.get('score', 0)}]")
                     else:
-                        print(f"    └─ {str(detection.get('details', 'No details'))[:50]}...")
+                        details = detection.get('details', 'No details')
+                        if isinstance(details, dict):
+                            details = str(details)[:50] + "..."
+                        print(f"    └─ {details} [score: {detection.get('score', 0)}]")
 
                 if len(detections) > 3:
                     print(f"    └─ ... and {len(detections) - 3} more")
@@ -1777,7 +1826,7 @@ def main():
                 print(f"\n📁 Results saved to: {args.output}")
 
         # Return appropriate exit code based on verdict
-        if results['verdict'] in ['MALICIOUS', 'HIGHLY_MALICIOUS']:
+        if results['verdict'] in ['MALICIOUS']:
             sys.exit(2)
         elif results['verdict'] == 'SUSPICIOUS':
             sys.exit(1)

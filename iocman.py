@@ -38,6 +38,7 @@ CONFIG = {
     'PEPPER_SCAN': True,
     'MALDET_SCAN': True,
     'SSDEEP_SCAN': True,  # New configuration for ssdeep
+    'SEMANTICS_AV_SCAN': True,  # New configuration for semantics-av
     'FLOSS_TIMEOUT': 300,
     'CONFIDENCE_LEVELS': {
         'high': 0.9,
@@ -93,6 +94,7 @@ class EnhancedMalwareAnalyzer:
             'EXTRACTED STRINGS': (YELLOW, '📝'),
             'CLAMAV SCAN': (RED, '🦠'),
             'MALDET SCAN': (MAGENTA, '🔬'),
+            'SEMANTICS-AV SCAN': (RED, '🧠'),  # New section style
             'YARA SCAN': (MAGENTA, '🧬'),
             'PE ANALYSIS': (GREEN, '📦'),
             'CAPA ANALYSIS': (CYAN, '🎯'),
@@ -177,6 +179,139 @@ class EnhancedMalwareAnalyzer:
         except Exception as e:
             self._print(f"Error calculating ssdeep hash: {str(e)}")
 
+    def run_semantics_av_scan(self):
+        """Run semantics-av scan on the file"""
+        self._print("SEMANTICS-AV SCAN", section_header=True)
+        
+        # Define color codes at the beginning of the method
+        RED = '\033[91m'
+        GREEN = '\033[92m'
+        YELLOW = '\033[93m'
+        BOLD = '\033[1m'
+        RESET = '\033[0m'
+        
+        try:
+            # Check if semantics-av is available
+            if not self._check_tool('semantics-av'):
+                self._print("⚠️ semantics-av not found in PATH. Install from: https://github.com/")
+                self.results['limitations'].append("semantics-av not available - install for AI-powered detection")
+                return
+            
+            # Run semantics-av scan command
+            semantics_cmd = ['semantics-av', 'scan', self.file_path]
+            self._print(f"Running: {' '.join(semantics_cmd)}")
+            
+            result = subprocess.run(
+                semantics_cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=120  # 2 minute timeout for semantics-av
+            )
+            
+            semantics_findings = []
+            detection_found = False
+            
+            if self.verbose:
+                self._print("STDOUT:")
+                self._print(result.stdout)
+                if result.stderr:
+                    self._print("\nSTDERR:")
+                    self._print(result.stderr)
+            else:
+                # Parse semantics-av output
+                # Expected output format (example):
+                # [INFO] Scanning file: /path/to/file
+                # [DETECTION] Malware.Sample (99.5% confidence)
+                # [CLEAN] No threats detected
+                
+                output_lines = result.stdout.split('\n')
+                detection_pattern = re.compile(r'\[DETECTION\]\s+(.+?)(?:\s+\((\d+(?:\.\d+)?)%\))?', re.IGNORECASE)
+                clean_pattern = re.compile(r'\[CLEAN\]', re.IGNORECASE)
+                error_pattern = re.compile(r'\[ERROR\]', re.IGNORECASE)
+                
+                for line in output_lines:
+                    # Check for detection
+                    detection_match = detection_pattern.search(line)
+                    if detection_match:
+                        detection_found = True
+                        malware_name = detection_match.group(1).strip()
+                        confidence = detection_match.group(2) if detection_match.group(2) else "Unknown"
+                        
+                        self._print(f"🚨 {RED}DETECTION FOUND:{RESET} {RED}{malware_name}{RESET} (Confidence: {confidence}%)")
+                        
+                        # Add to detections
+                        detection_score = 4  # Higher score for semantics-av as it's AI-powered
+                        if confidence != "Unknown":
+                            # Scale score based on confidence percentage
+                            try:
+                                conf_float = float(confidence) / 100
+                                detection_score = min(5, 2 + (conf_float * 3))  # Score between 2-5 based on confidence
+                            except:
+                                detection_score = 3
+                        
+                        self.results['detections'].append({
+                            'type': 'antivirus',
+                            'source': 'semantics-av',
+                            'signature': malware_name,
+                            'confidence': confidence,
+                            'score': round(detection_score, 2)
+                        })
+                        
+                        semantics_findings.append({
+                            'malware': malware_name,
+                            'confidence': confidence
+                        })
+                        
+                        # Add to context
+                        if 'av_detections' not in self.results['context']:
+                            self.results['context']['av_detections'] = []
+                        self.results['context']['av_detections'].append({
+                            'source': 'semantics-av',
+                            'signature': malware_name,
+                            'confidence': confidence
+                        })
+                        
+                    # Check for clean status
+                    elif clean_pattern.search(line):
+                        self._print(f"{GREEN}{BOLD}✅ SEMANTICS-AV CLEAN:{RESET} No threats detected")
+                        
+                    # Check for errors
+                    elif error_pattern.search(line):
+                        self._print(f"{YELLOW}⚠️ semantics-av error: {line}{RESET}")
+                
+                # If no detection pattern found but exit code is 0, assume clean
+                if not detection_found and result.returncode == 0 and 'DETECTION' not in result.stdout:
+                    self._print(f"{GREEN}{BOLD}✅ SEMANTICS-AV CLEAN:{RESET} No threats detected")
+            
+            # Check return code for additional status
+            if result.returncode == 0 and not detection_found:
+                # Clean file
+                pass
+            elif result.returncode == 1 and detection_found:
+                # Malicious file detected (common convention)
+                pass
+            elif result.returncode != 0 and not detection_found:
+                # Error occurred
+                self._print(f"{YELLOW}⚠️ semantics-av returned non-zero exit code: {result.returncode}{RESET}")
+                if result.stderr:
+                    self._print(f"{YELLOW}Error details: {result.stderr}{RESET}")
+                self.results['limitations'].append(f"semantics-av scan error (exit code: {result.returncode})")
+            
+            # Add findings to context
+            if semantics_findings:
+                self.results['context']['semantics_av_findings'] = semantics_findings
+                
+        except subprocess.TimeoutExpired:
+            self._print(f"{YELLOW}⚠️ semantics-av analysis timed out after 120 seconds{RESET}")
+            self.results['limitations'].append("semantics-av scan timed out")
+        except FileNotFoundError:
+            self._print("⚠️ semantics-av command not found. Make sure it's installed and in PATH")
+            self.results['limitations'].append("semantics-av not installed - AI-powered detection unavailable")
+        except Exception as e:
+            self._print(f"{YELLOW}⚠️ semantics-av error: {str(e)}{RESET}")
+            self.results['limitations'].append(f"semantics-av scan failed: {str(e)}")
+
     def run_analysis(self):
         """Run all analysis steps and print results to terminal"""
         # ANSI color codes
@@ -217,6 +352,10 @@ class EnhancedMalwareAnalyzer:
             # Add Maldet scan
             if CONFIG['MALDET_SCAN'] and os.path.exists('/usr/local/sbin/maldet'):
                 self.run_maldet()
+            
+            # Add semantics-av scan (new)
+            if CONFIG['SEMANTICS_AV_SCAN']:
+                self.run_semantics_av_scan()
             
             self.yara_scan()
             self.analyze_pe()
@@ -444,15 +583,15 @@ class EnhancedMalwareAnalyzer:
         self._print("MALDET SCAN", section_header=True)
         
         try:
-            # Create temp directory for scan
-            with tempfile.NamedTemporaryFile(delete=False, suffix='.scan') as tmp:
-                temp_path = tmp.name
+            # Check if maldet exists and is executable
+            maldet_path = '/usr/local/sbin/maldet'
+            if not os.path.exists(maldet_path):
+                self._print("⚠️ Maldet not found at /usr/local/sbin/maldet")
+                self.results['limitations'].append("Linux Malware Detect not installed")
+                return
             
-            # Copy file to temp location
-            subprocess.run(['cp', self.file_path, temp_path], check=True)
-            
-            # Run maldet scan
-            maldet_cmd = ['/usr/local/sbin/maldet', '--scan-all', temp_path]
+            # Run maldet scan directly on the file (no temp file needed)
+            maldet_cmd = [maldet_path, '--scan-all', self.file_path]
             self._print(f"Running: {' '.join(maldet_cmd)}")
             
             result = subprocess.run(
@@ -464,48 +603,103 @@ class EnhancedMalwareAnalyzer:
             )
             
             if self.verbose:
+                self._print("STDOUT:")
                 self._print(result.stdout)
                 if result.stderr:
                     self._print("STDERR:")
                     self._print(result.stderr)
             
-            # Parse results
-            if "infected" in result.stdout.lower() and "0" not in result.stdout.lower():
-                # Extract malware name
-                lines = result.stdout.split('\n')
-                for line in lines:
-                    if "infected" in line.lower() and ":" in line:
-                        signature = line.split(':')[-1].strip()
-                        self.results['detections'].append({
-                            'type': 'antivirus',
-                            'source': 'maldet',
-                            'signature': signature,
-                            'score': 3
-                        })
-                        RED = '\033[91m'
-                        BOLD = '\033[1m'
-                        RESET = '\033[0m'
-                        self._print(f"{RED}{BOLD}🚨 MALDET DETECTED:{RESET} {RED}{signature}{RESET}")
+            # Parse results - look for infection indicators
+            # Maldet output typically shows: "FILE SCAN: /path/to/file {malware_name}"
+            # or "{} /path/to/file" with hit count
+            output = result.stdout.lower()
+            
+            # Check if file is infected
+            infected = False
+            signature = None
+            
+            # Look for infection patterns in output
+            lines = result.stdout.split('\n')
+            for line in lines:
+                # Check if line contains the file path and indicates infection
+                if self.file_path in line:
+                    # Look for malware name patterns
+                    if 'found' in line.lower() or 'infected' in line.lower() or 'hit' in line.lower():
+                        infected = True
+                        # Try to extract malware name
+                        # Common patterns: "FOUND: Malware.Name" or "hit: Malware.Name"
+                        import re
+                        patterns = [
+                            r'FOUND:\s*(.+)',
+                            r'hit:\s*(.+)',
+                            r'infected:\s*(.+)',
+                            r'malware:\s*(.+)'
+                        ]
+                        for pattern in patterns:
+                            match = re.search(pattern, line, re.IGNORECASE)
+                            if match:
+                                signature = match.group(1).strip()
+                                break
                         
-                        # Add to context
-                        if 'av_detections' not in self.results['context']:
-                            self.results['context']['av_detections'] = []
-                        self.results['context']['av_detections'].append({
-                            'source': 'maldet',
-                            'signature': signature
-                        })
+                        if not signature:
+                            # If no specific pattern, take the line after the file path
+                            parts = line.split(self.file_path)
+                            if len(parts) > 1:
+                                signature = parts[1].strip(': ').strip()
+                            else:
+                                signature = "Unknown malware detected"
                         break
+            
+            # Also check summary lines
+            if not infected:
+                # Look for summary lines like "Infected files: 1"
+                for line in lines:
+                    if 'infected files:' in line.lower():
+                        # Extract number
+                        parts = line.split(':')
+                        if len(parts) > 1:
+                            try:
+                                count = int(parts[1].strip())
+                                if count > 0:
+                                    infected = True
+                                    signature = f"Detected in summary ({count} infected files)"
+                            except:
+                                pass
+                        break
+            
+            if infected:
+                self.results['detections'].append({
+                    'type': 'antivirus',
+                    'source': 'maldet',
+                    'signature': signature if signature else "Malware detected",
+                    'score': 3
+                })
+                RED = '\033[91m'
+                BOLD = '\033[1m'
+                RESET = '\033[0m'
+                self._print(f"{RED}{BOLD}🚨 MALDET DETECTED:{RESET} {RED}{signature if signature else 'Malware found'}{RESET}")
+                
+                # Add to context
+                if 'av_detections' not in self.results['context']:
+                    self.results['context']['av_detections'] = []
+                self.results['context']['av_detections'].append({
+                    'source': 'maldet',
+                    'signature': signature if signature else "Malware detected"
+                })
             else:
                 GREEN = '\033[92m'
                 BOLD = '\033[1m'
                 RESET = '\033[0m'
                 self._print(f"{GREEN}{BOLD}✅ MALDET CLEAN:{RESET} No threats found")
-            
-            # Cleanup
-            os.unlink(temp_path)
                 
+        except subprocess.TimeoutExpired:
+            YELLOW = '\033[93m'
+            self._print(f"{YELLOW}⚠️ Maldet scan timed out after 300 seconds{RESET}")
+            self.results['limitations'].append("Maldet scan timed out")
         except Exception as e:
-            self._print(f"Maldet error: {str(e)}")
+            YELLOW = '\033[93m'
+            self._print(f"{YELLOW}⚠️ Maldet error: {str(e)}{RESET}")
+            self.results['limitations'].append(f"Maldet scan failed: {str(e)}")
 
     def yara_scan(self):
         """Scan the file with YARA rules"""
@@ -1561,14 +1755,15 @@ class EnhancedMalwareAnalyzer:
         elif fp_risk == 'Medium':
             confidence_factors['false_positive_indicators'] = 0.4
         else:
-            confidence_factors['false_positive_indicators'] = 0.2
-        
+            confidence_factors['false_positive_indicators'] = 0.2        
         # Tool coverage
         tools_used = []
         if CONFIG['CLAMAV_SCAN']:
             tools_used.append('clamav')
         if CONFIG['MALDET_SCAN']:
             tools_used.append('maldet')
+        if CONFIG['SEMANTICS_AV_SCAN']:
+            tools_used.append('semantics-av')
         if CONFIG['CAPA_SCAN']:
             tools_used.append('capa')
         if CONFIG['FLOSS_SCAN']:
@@ -1628,6 +1823,8 @@ class EnhancedMalwareAnalyzer:
             limitations.append("CAPA not available")
         if not (self._check_tool('floss') or os.path.exists('./floss')):
             limitations.append("FLOSS not available")
+        if not self._check_tool('semantics-av'):
+            limitations.append("semantics-av not available - AI-powered detection not used")
         if not SSDEEP_AVAILABLE and CONFIG['SSDEEP_SCAN']:
             limitations.append("ssdeep not available - install python-ssdeep for fuzzy hashing")
         
@@ -1804,7 +2001,12 @@ class EnhancedMalwareAnalyzer:
 
                 for detection in detections[:3]:  # Show first 3 of each type
                     if det_type == 'antivirus':
-                        print(f"    └─ {detection.get('source', 'unknown')}: {detection.get('signature', detection.get('detections', 'Unknown'))}")
+                        source = detection.get('source', 'unknown')
+                        if source == 'semantics-av':
+                            confidence = detection.get('confidence', 'Unknown')
+                            print(f"    └─ {source}: {detection.get('signature', detection.get('detections', 'Unknown'))} (confidence: {confidence}%)")
+                        else:
+                            print(f"    └─ {source}: {detection.get('signature', detection.get('detections', 'Unknown'))}")
                     elif det_type == 'yara':
                         print(f"    └─ Rule: {detection['rule']}")
                         if detection.get('description'):

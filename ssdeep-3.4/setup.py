@@ -3,7 +3,7 @@ import glob
 import os
 import subprocess
 import sys
-from distutils.command.build import build
+from setuptools.command.build import build
 import setuptools
 from pkg_resources import parse_version
 from setuptools import setup, find_packages

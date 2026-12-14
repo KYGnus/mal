@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AV Scan</title>
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#14202b;--mute:#5b6a78;--line:#d8dfe6;--accent:#1f5fbf;
+--ok:#1b7f4b;--warn:#b26a00;--bad:#c0262d;--okbg:#e3f4ea;--warnbg:#fff1d9;--badbg:#fbe4e5}
+@media (prefers-color-scheme:dark){:root{--bg:#0e141a;--panel:#161f29;--ink:#e6edf3;--mute:#93a1ae;--line:#293642;
+--accent:#6aa2ff;--ok:#5fd394;--warn:#f0b24a;--bad:#ff7b80;--okbg:#12301f;--warnbg:#38290d;--badbg:#3b1618}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:16px 28px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}header a,header span{color:var(--mute);font-size:13px}
+main{max-width:1200px;margin:auto;padding:20px 28px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text]{flex:1;min-width:260px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+select,button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.roots{margin-top:10px;color:var(--mute);font-size:13px}
+.roots a{margin-right:12px;color:var(--accent);cursor:pointer}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.big{font-size:64px;font-weight:700;letter-spacing:-2px;line-height:1}
+.big small{font-size:22px;font-weight:500;margin-left:4px}
+.lbl{color:var(--mute);font-size:13px}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:10px 0}
+.stack i{display:block;height:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
+.stats div{border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.stats b{display:block;font-size:20px}
+.cur{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+th{color:var(--mute);font-weight:550}
+code{font:12px ui-monospace,Menlo,Consolas,monospace}
+.tag{padding:1px 8px;border-radius:99px;font-size:12px}
+.MALICIOUS{background:var(--badbg);color:var(--bad)}.SUSPICIOUS{background:var(--warnbg);color:var(--warn)}
+.err{color:var(--bad)}
+.note{color:var(--mute);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>AV Scan</h1><span>{{ system }} &middot; <a href="/file">scan a single file</a></span></header>
+<main>
+  <div class="panel">
+    <div class="row">
+      <input id="path" type="text" placeholder="Folder or drive to scan, e.g. C:\ or /home/koosha" aria-label="Path to scan">
+      <select id="mode" aria-label="Scan mode">
+        <option value="fast">Quick scan (hash, YARA, PE/entropy)</option>
+        <option value="full">Full scan (adds ClamAV, capa, FLOSS, VirusTotal)</option>
+      </select>
+      <button class="go" id="start">Start scan</button>
+    </div>
+    <div class="roots" id="roots">Quick pick: </div>
+    <div class="note">Run as Administrator / root to reach every file. Files are only read, never changed or deleted.</div>
+    <div class="err" id="msg"></div>
+  </div>
+
+  <div class="panel" id="result" hidden>
+    <div class="hero">
+      <div><div class="big" id="pct">0<small>%</small></div><div class="lbl">of scanned files are malicious</div></div>
+      <div>
+        <div class="row"><b id="status">Scanning</b>
+          <button id="pause">Pause</button><button id="stop">Stop</button><button id="dl">Download report</button></div>
+        <div class="stack" id="stack"></div>
+        <div class="lbl" id="flagline"></div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="cur" id="cur"></div>
+  </div>
+
+  <div class="panel" id="flagpanel" hidden>
+    <b>Flagged files</b> <span class="lbl" id="flagcount"></span>
+    <table><thead><tr><th>Risk</th><th>Verdict</th><th>File</th><th>Why</th></tr></thead><tbody id="flags"></tbody></table>
+    <div class="note">Risk % is the heuristic score (0-10) shown as a percentage. It measures how many warning signs a file has, not the probability it is malware, so check "Suspicious" files before acting on them.</div>
+  </div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let id=null,timer=null,paused=false;
+const j=async(u,o)=>{const r=await fetch(u,o);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||r.statusText);return d};
+const fmtB=n=>n>1e9?(n/1e9).toFixed(1)+" GB":n>1e6?(n/1e6).toFixed(1)+" MB":(n/1e3).toFixed(0)+" KB";
+const fmtT=s=>{s=Math.round(s);return Math.floor(s/60)+"m "+(s%60)+"s"};
+
+j("/api/drive/roots").then(r=>{$("#roots").innerHTML+=r.map(x=>`<a data-p="${esc(x)}">${esc(x)}</a>`).join(" &nbsp;|&nbsp; ")});
+$("#roots").onclick=e=>{if(e.target.dataset.p)$("#path").value=e.target.dataset.p};
+
+$("#start").onclick=async()=>{
+  $("#msg").textContent="";
+  try{const d=await j("/api/drive/start",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({path:$("#path").value.trim(),mode:$("#mode").value})});
+    id=d.id;paused=false;$("#result").hidden=false;$("#flagpanel").hidden=false;
+    clearInterval(timer);timer=setInterval(poll,1000);poll();
+  }catch(e){$("#msg").textContent=e.message}
+};
+$("#pause").onclick=async()=>{await j(`/api/drive/${id}/${paused?"resume":"pause"}`,{method:"POST"});paused=!paused;poll()};
+$("#stop").onclick=()=>j(`/api/drive/${id}/stop`,{method:"POST"});
+$("#dl").onclick=()=>location.href=`/api/drive/${id}/report`;
+
+async function poll(){
+  const s=await j("/api/drive/"+id),c=s.counts,n=Math.max(c.scanned,1);
+  const live=s.status==="running"||s.status==="paused";
+  $("#pct").innerHTML=s.malicious_pct.toFixed(s.malicious_pct<10?2:1)+"<small>%</small>";
+  $("#pct").style.color=s.malicious_pct>=1?"var(--bad)":c.suspicious?"var(--warn)":"var(--ok)";
+  $("#status").textContent={running:"Scanning…",paused:"Paused",done:"Scan complete",stopped:"Stopped",error:"Error: "+s.error}[s.status];
+  $("#pause").textContent=paused?"Resume":"Pause";$("#pause").disabled=!live;$("#stop").disabled=!live;
+  $("#stack").innerHTML=`<i style="width:${c.malicious/n*100}%;background:var(--bad)"></i><i style="width:${c.suspicious/n*100}%;background:var(--warn)"></i><i style="width:${c.clean/n*100}%;background:var(--ok)"></i>`;
+  $("#flagline").textContent=`${s.flagged_pct.toFixed(2)}% malicious or suspicious · ${s.files_per_sec} files/s · ${fmtT(s.elapsed)}`;
+  $("#stats").innerHTML=[["Scanned",c.scanned],["Malicious",c.malicious],["Suspicious",c.suspicious],["Clean",c.clean],["Skipped",c.skipped],["Errors",c.errors],["Data read",fmtB(c.bytes)]]
+    .map(([k,v])=>`<div><b>${typeof v==="number"?v.toLocaleString():v}</b><span class="lbl">${k}</span></div>`).join("");
+  $("#cur").textContent=s.current;
+  $("#flagcount").textContent=`(${s.flagged_total} total${s.flagged_total>s.flagged.length?", showing top "+s.flagged.length:""})`;
+  $("#flags").innerHTML=s.flagged.map(f=>`<tr><td><b>${f.pct}%</b></td><td><span class="tag ${esc(f.verdict)}">${esc(f.verdict.toLowerCase())}</span></td><td><code>${esc(f.path)}</code><br><span class="lbl">${esc(f.sha256)}</span></td><td>${f.reasons.map(esc).join("<br>")}</td></tr>`).join("")||'<tr><td colspan="4" class="lbl">Nothing flagged so far.</td></tr>';
+  if(!live)clearInterval(timer);
+}
+</script>
+</body>
+</html>

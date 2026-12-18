@@ -1,0 +1,870 @@
+{
+  "raw_score": 13.77,
+  "normalized_score": 7.84,
+  "score_percentage": 78.4,
+  "score": 7.02,
+  "verdict": "MALICIOUS",
+  "verdict_reasons": [
+    "score 7.84 \u2265 7"
+  ],
+  "detections": [
+    {
+      "type": "suspicious_strings",
+      "source": "strings",
+      "summary": "2 suspicious strings across 1 categories",
+      "score": 0.27,
+      "count": 2,
+      "counts": {
+        "ips": 2
+      },
+      "details": {
+        "ips": [
+          "    version=\"5.1.0.0\"",
+          "255.255.255.255"
+        ]
+      }
+    },
+    {
+      "type": "pe_anomaly",
+      "source": "pe",
+      "summary": "Section '.reloc' is writable AND executable",
+      "score": 1.5
+    },
+    {
+      "type": "pe_anomaly",
+      "source": "pe",
+      "summary": "Entry point lies in the LAST section (common in packers)",
+      "score": 1.0
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "persistence: 4 API(s) - ADVAPI32.dll!RegCreateKeyExA, ADVAPI32.dll!RegSetValueExA, ADVAPI32.dll!RegCreateKeyExW, ADVAPI32.dll!RegSetValueExW",
+      "score": 2.5,
+      "category": "persistence",
+      "functions": [
+        "ADVAPI32.dll!RegCreateKeyExA",
+        "ADVAPI32.dll!RegSetValueExA",
+        "ADVAPI32.dll!RegCreateKeyExW",
+        "ADVAPI32.dll!RegSetValueExW"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "privilege escalation: 1 API(s) - ADVAPI32.dll!OpenProcessToken",
+      "score": 1.0,
+      "category": "privilege_escalation",
+      "functions": [
+        "ADVAPI32.dll!OpenProcessToken"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "dynamic resolution: 4 API(s) - KERNEL32.dll!LoadLibraryW, KERNEL32.dll!LoadLibraryA, KERNEL32.dll!GetProcAddress, KERNEL32.dll!LoadLibraryExA",
+      "score": 0.8,
+      "category": "dynamic_resolution",
+      "functions": [
+        "KERNEL32.dll!LoadLibraryW",
+        "KERNEL32.dll!LoadLibraryA",
+        "KERNEL32.dll!GetProcAddress",
+        "KERNEL32.dll!LoadLibraryExA"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "network: 7 API(s) - WININET.dll!InternetOpenW, WININET.dll!HttpOpenRequestW, WININET.dll!HttpSendRequestExW, WININET.dll!InternetReadFile\u2026",
+      "score": 2.5,
+      "category": "network",
+      "functions": [
+        "WININET.dll!InternetOpenW",
+        "WININET.dll!HttpOpenRequestW",
+        "WININET.dll!HttpSendRequestExW",
+        "WININET.dll!InternetReadFile",
+        "WININET.dll!InternetConnectW",
+        "WSOCK32.dll!socket",
+        "WSOCK32.dll!WSAStartup"
+      ]
+    },
+    {
+      "type": "capa",
+      "source": "capa",
+      "summary": "28 capabilities (1 high-signal)",
+      "score": 5.0,
+      "capabilities": [
+        "link function at runtime on Windows",
+        "parse URL",
+        "query remote server for available data",
+        "create thread",
+        "compare security identifiers",
+        "connect to HTTP server",
+        "read data from Internet",
+        "receive data",
+        "check HTTP status code",
+        "create HTTP request",
+        "get system information on Windows",
+        "set registry value",
+        "query or enumerate registry key",
+        "query or enumerate registry value",
+        "extract resource via kernel32 functions",
+        "accept command line arguments",
+        "parse PE header",
+        "check OS version",
+        "delete registry key",
+        "set socket configuration",
+        "initialize Winsock library",
+        "link many functions at runtime",
+        "obtain TransmitPackets callback function via WSAIoctl",
+        "get socket information",
+        "get local IPv4 addresses",
+        "delete registry value",
+        "get hostname",
+        "reference anti-VM strings"
+      ]
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "suspicious_import",
+      "raw": 6.8,
+      "cap": 6,
+      "counted": 6
+    },
+    {
+      "type": "capa",
+      "raw": 5.0,
+      "cap": 5,
+      "counted": 5.0
+    },
+    {
+      "type": "pe_anomaly",
+      "raw": 2.5,
+      "cap": 4,
+      "counted": 2.5
+    },
+    {
+      "type": "suspicious_strings",
+      "raw": 0.27,
+      "cap": 3.5,
+      "counted": 0.27
+    }
+  ],
+  "context": {
+    "pe_analysis": {
+      "entry_point": "0x1ea18",
+      "image_base": "0x1000000",
+      "subsystem": 2,
+      "machine": "0x14c",
+      "is_dll": false,
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_address": "0x1000",
+          "vsize": 82654,
+          "size": 82944,
+          "entropy": 6.39,
+          "flags": "R-X"
+        },
+        {
+          "name": ".data",
+          "virtual_address": "0x16000",
+          "vsize": 2376,
+          "size": 512,
+          "entropy": 2.2,
+          "flags": "RW-"
+        },
+        {
+          "name": ".rsrc",
+          "virtual_address": "0x17000",
+          "vsize": 2936,
+          "size": 3072,
+          "entropy": 4.74,
+          "flags": "R--"
+        },
+        {
+          "name": ".reloc",
+          "virtual_address": "0x18000",
+          "vsize": 28160,
+          "size": 28160,
+          "entropy": 3.77,
+          "flags": "RWX"
+        }
+      ],
+      "suspicious_imports": [
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "RegCreateKeyExA",
+          "category": "persistence"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "RegSetValueExA",
+          "category": "persistence"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "OpenProcessToken",
+          "category": "privilege_escalation"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "RegCreateKeyExW",
+          "category": "persistence"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "RegSetValueExW",
+          "category": "persistence"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "LoadLibraryW",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "LoadLibraryA",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "GetProcAddress",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "LoadLibraryExA",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "WININET.dll",
+          "function": "InternetOpenW",
+          "category": "network"
+        },
+        {
+          "dll": "WININET.dll",
+          "function": "HttpOpenRequestW",
+          "category": "network"
+        },
+        {
+          "dll": "WININET.dll",
+          "function": "HttpSendRequestExW",
+          "category": "network"
+        },
+        {
+          "dll": "WININET.dll",
+          "function": "InternetReadFile",
+          "category": "network"
+        },
+        {
+          "dll": "WININET.dll",
+          "function": "InternetConnectW",
+          "category": "network"
+        },
+        {
+          "dll": "WSOCK32.dll",
+          "function": "socket",
+          "category": "network"
+        },
+        {
+          "dll": "WSOCK32.dll",
+          "function": "WSAStartup",
+          "category": "network"
+        }
+      ],
+      "compile_time": "2011-11-09T12:40:14+00:00",
+      "signed": false,
+      "version_info": {
+        "CompanyName": "Microsoft Corporation",
+        "ProductName": "Microsoft\u00ae Windows\u00ae Operating System",
+        "FileDescription": "Windows Media Player Logagent",
+        "OriginalFilename": "logagent.exe",
+        "FileVersion": "12.0.7601.17514"
+      },
+      "overlay_size": 7680,
+      "import_count": 221
+    },
+    "floss_strings": [],
+    "pepper_findings": [
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "[-] Suspicious section (entropy) ratio: 0/4",
+      "[-] Suspicious section (name) ratio: 0/4"
+    ],
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Windows PE executable | contains IP addresses (possible C2)",
+    "execution_environment": "persistence | network communication",
+    "threat_landscape": "Critical",
+    "target_profile": "System-level | Network communication"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [
+      "3 independent tools flagged the file - increased confidence"
+    ],
+    "evolution_patterns": [],
+    "false_positive_risk": "Very Low"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [
+      "ADVAPI32.dll!RegCreateKeyExA",
+      "ADVAPI32.dll!RegSetValueExA",
+      "ADVAPI32.dll!RegCreateKeyExW",
+      "ADVAPI32.dll!RegSetValueExW"
+    ],
+    "evasion": [],
+    "network": [
+      "WININET.dll!InternetOpenW",
+      "WININET.dll!HttpOpenRequestW",
+      "WININET.dll!HttpSendRequestExW",
+      "WININET.dll!InternetReadFile",
+      "WININET.dll!InternetConnectW",
+      "WSOCK32.dll!socket",
+      "WSOCK32.dll!WSAStartup"
+    ],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [],
+    "privilege_escalation": [
+      "ADVAPI32.dll!OpenProcessToken"
+    ],
+    "dynamic_resolution": [
+      "KERNEL32.dll!LoadLibraryW",
+      "KERNEL32.dll!LoadLibraryA",
+      "KERNEL32.dll!GetProcAddress",
+      "KERNEL32.dll!LoadLibraryExA"
+    ],
+    "file_enumeration": []
+  },
+  "threat_model": {
+    "tactics": {
+      "Persistence": [
+        "persistence"
+      ],
+      "Privilege Escalation": [
+        "privilege escalation"
+      ],
+      "Defense Evasion": [
+        "capa",
+        "dynamic resolution"
+      ],
+      "Command and Control": [
+        "network"
+      ],
+      "Execution": [
+        "capa"
+      ],
+      "Discovery": [
+        "capa"
+      ]
+    },
+    "techniques": [
+      {
+        "id": "T1112",
+        "name": "Modify Registry",
+        "evidence": "RegSetValueExA"
+      },
+      {
+        "id": "T1112",
+        "name": "Modify Registry",
+        "evidence": "RegSetValueExW"
+      },
+      {
+        "id": "T1105",
+        "name": "Ingress Tool Transfer",
+        "evidence": "InternetReadFile"
+      },
+      {
+        "id": "T1129",
+        "name": "Shared Modules",
+        "evidence": "capa: link function at runtime on Windows"
+      },
+      {
+        "id": "T1082",
+        "name": "System Information Discovery",
+        "evidence": "capa: get system information on Windows"
+      },
+      {
+        "id": "T1012",
+        "name": "Query Registry",
+        "evidence": "capa: query or enumerate registry key"
+      },
+      {
+        "id": "T1012",
+        "name": "Query Registry",
+        "evidence": "capa: query or enumerate registry value"
+      },
+      {
+        "id": "T1059",
+        "name": "Command and Scripting Interpreter",
+        "evidence": "capa: accept command line arguments"
+      },
+      {
+        "id": "T1129",
+        "name": "Shared Modules",
+        "evidence": "capa: parse PE header"
+      },
+      {
+        "id": "T1082",
+        "name": "System Information Discovery",
+        "evidence": "capa: check OS version"
+      },
+      {
+        "id": "T1112",
+        "name": "Modify Registry",
+        "evidence": "capa: delete registry key"
+      },
+      {
+        "id": "T1129",
+        "name": "Shared Modules",
+        "evidence": "capa: link many functions at runtime"
+      },
+      {
+        "id": "T1016",
+        "name": "System Network Configuration Discovery",
+        "evidence": "capa: get socket information"
+      },
+      {
+        "id": "T1016",
+        "name": "System Network Configuration Discovery",
+        "evidence": "capa: get local IPv4 addresses"
+      },
+      {
+        "id": "T1112",
+        "name": "Modify Registry",
+        "evidence": "capa: delete registry value"
+      },
+      {
+        "id": "T1082",
+        "name": "System Information Discovery",
+        "evidence": "capa: get hostname"
+      },
+      {
+        "id": "T1497.001",
+        "name": "Virtualization/Sandbox Evasion",
+        "evidence": "capa: reference anti-VM strings"
+      }
+    ],
+    "impact_assessment": "HIGH (persistence, network comms)",
+    "propagation_methods": [
+      "Network downloader / C2"
+    ]
+  },
+  "detection_recommendations": [
+    {
+      "type": "endpoint",
+      "rule": "Monitor Run keys, new services and scheduled tasks (Sysmon EID 12/13, 4698)",
+      "priority": "Medium"
+    },
+    {
+      "type": "network",
+      "rule": "Block/alert on:     version=\"5.1.0.0\", 255.255.255.255",
+      "priority": "Medium"
+    },
+    {
+      "type": "hunting",
+      "rule": "Hunt on imphash 09e9e70f0bcfec3402ca9bcae213594a across your fleet",
+      "priority": "Low"
+    }
+  ],
+  "confidence_score": 89.5,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "Binwalk (embedded content): 'binwalk' not found in PATH",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "capa-source/tests/data/138c71e94961fe9e31cec5dfba62a639.exe_",
+    "path": "capa-source/tests/data/138c71e94961fe9e31cec5dfba62a639.exe_",
+    "size": 95232,
+    "modified": "2026-12-17T17:46:42",
+    "extension": ".exe_",
+    "detected_type": "pe",
+    "magic_bytes": "4d5a90000300000004000000ffff0000",
+    "type": "PE32 executable for MS Windows 6.01 (GUI), Intel i386, 4 sections",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : 138c71e94961fe9e31cec5dfba62a639.exe_\nDirectory                       : /tmp/capa-source/tests/data\nFile Size                       : 95 kB\nFile Modification Date/Time     : 2026:12:17 17:46:42+03:30\nFile Access Date/Time           : 2026:12:17 20:50:23+03:30\nFile Inode Change Date/Time     : 2026:12:17 17:46:42+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : Win32 EXE\nFile Type Extension             : exe\nMIME Type                       : application/octet-stream\nMachine Type                    : Intel 386 or later, and compatibles\nTime Stamp                      : 2011:11:09 16:10:14+03:30\nImage File Characteristics      : Executable, 32-bit\nPE Type                         : PE32\nLinker Version                  : 9.0\nCode Size                       : 82944\nInitialized Data Size           : 13312\nUninitialized Data Size         : 0\nEntry Point                     : 0x1ea18\nOS Version                      : 6.1\nImage Version                   : 6.1\nSubsystem Version               : 6.1\nSubsystem                       : Windows GUI\nFile Version Number             : 12.0.7601.17514\nProduct Version Number          : 12.0.7601.17514\nFile Flags Mask                 : 0x003f\nFile Flags                      : (none)\nFile OS                         : Windows NT 32-bit\nObject File Type                : Executable application\nFile Subtype                    : 0\nLanguage Code                   : English (U.S.)\nCharacter Set                   : Unicode\nCompany Name                    : Microsoft Corporation\nFile Description                : Windows Media Player Logagent\nFile Version                    : 12.0.7601.17514\nInternal Name                   : logagent.exe\nLegal Copyright                 : \u00a9 Microsoft Corporation. All rights reserved.\nOriginal File Name              : logagent.exe\nProduct Name                    : Microsoft\u00ae Windows\u00ae Operating System\nProduct Version                 : 12.0.7601.17514\nOLE Self Register               : \nPDB Modify Date                 : 2010:11:20 14:05:23+03:30\nPDB Age                         : 1\nPDB File Name                   : logagent.pdb\n",
+    "entropy_avg": 5.453,
+    "entropy_map": [
+      4.8,
+      5.87,
+      2.12,
+      4.77,
+      5.45,
+      6.08,
+      5.88,
+      5.75,
+      6.04,
+      5.7,
+      5.8,
+      6.0,
+      6.24,
+      6.19,
+      5.82,
+      6.14,
+      5.66,
+      5.92,
+      5.97,
+      6.08,
+      5.9,
+      6.17,
+      6.09,
+      5.95,
+      5.89,
+      6.1,
+      6.11,
+      6.08,
+      5.91,
+      5.75,
+      6.1,
+      5.93,
+      5.33,
+      5.62,
+      6.25,
+      6.15,
+      6.06,
+      5.81,
+      6.07,
+      5.7,
+      6.14,
+      5.99,
+      6.2,
+      6.17,
+      5.88,
+      5.65,
+      5.96,
+      6.33,
+      5.92,
+      6.28,
+      6.26,
+      5.29,
+      3.41,
+      4.89,
+      5.32,
+      5.17,
+      2.99,
+      4.68,
+      5.29,
+      6.59,
+      6.68,
+      0.63,
+      -0.0,
+      -0.0
+    ]
+  },
+  "hashes": {
+    "md5": "138c71e94961fe9e31cec5dfba62a639",
+    "sha1": "7cc00da91f83d9e2f06172275f680501a09edd7c",
+    "sha256": "f81c70bc3d908f8152e3bfcdabf6538291d6a649fb6957d646fbde54d1ca1caf",
+    "sha512": "d3984251cbd117d9f61fcc70f342446f391bbba07d1d9f4473bb72d1d552123431dfef4e29b4821ae03076f4d3abc4e6e300feb928e85dc2f04a966a19dc1f56",
+    "ssdeep": "1536:BZMg0tx9+WwC97zz+KgmcRbw9PaRHZ5XxO6JPW5Qd0wLsXMLmj:k19P9L+CcRDJZScW55wLsX+q",
+    "tlsh": "T111932921B785E23AD4E220B0825C777496BDD5710F6193C7A3540BEAEDB87D1AE382C7",
+    "imphash": "09e9e70f0bcfec3402ca9bcae213594a"
+  },
+  "iocs": {
+    "urls": [],
+    "ips": [
+      "    version=\"5.1.0.0\"",
+      "255.255.255.255"
+    ],
+    "domains": [],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.27831172943115234,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.0019202232360839844,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.0071141719818115234,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.002264261245727539,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0016987323760986328,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.02615523338317871,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 24.746087074279785,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 1.1215345859527588,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.0002770423889160156,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.386749267578125,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "ok",
+      "duration": 0.15181565284729004,
+      "findings": 6,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.00019025802612304688,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.00037741661071777344,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "skipped",
+      "duration": 0.0002453327178955078,
+      "findings": 0,
+      "note": "'binwalk' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.00014019012451171875,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.0001392364501953125,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "ok",
+      "duration": 57.134318590164185,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "ok",
+      "duration": 100.9128487110138,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.29616379737854,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.00015091896057128906,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.00013780593872070312,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.00015687942504882812,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.00017213821411132812,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.008331537246704102,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.00016355514526367188,
+      "findings": 0,
+      "note": "no URLs found in strings",
+      "applicable": false
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.00014090538024902344,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_138c71e94961fe9e31ce_f81c70bc\n{\n  meta:\n    description = \"Exact match for 138c71e94961fe9e31cec5dfba62a639.exe_\"\n    sha256 = \"f81c70bc3d908f8152e3bfcdabf6538291d6a649fb6957d646fbde54d1ca1caf\"\n  condition:\n    hash.sha256(0, filesize) == \"f81c70bc3d908f8152e3bfcdabf6538291d6a649fb6957d646fbde54d1ca1caf\"\n}\n",
+  "strings_count": 455,
+  "confidence_factors": {
+    "tool coverage": 58,
+    "corroboration": 100,
+    "signal strength": 100,
+    "false-positive outlook": 100
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "virtual_address": "0x1000",
+      "vsize": 82654,
+      "size": 82944,
+      "entropy": 6.39,
+      "flags": "R-X"
+    },
+    {
+      "name": ".data",
+      "virtual_address": "0x16000",
+      "vsize": 2376,
+      "size": 512,
+      "entropy": 2.2,
+      "flags": "RW-"
+    },
+    {
+      "name": ".rsrc",
+      "virtual_address": "0x17000",
+      "vsize": 2936,
+      "size": 3072,
+      "entropy": 4.74,
+      "flags": "R--"
+    },
+    {
+      "name": ".reloc",
+      "virtual_address": "0x18000",
+      "vsize": 28160,
+      "size": 28160,
+      "entropy": 3.77,
+      "flags": "RWX"
+    }
+  ]
+}

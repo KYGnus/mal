@@ -1,0 +1,947 @@
+{
+  "raw_score": 14.1,
+  "normalized_score": 7.91,
+  "score_percentage": 79.1,
+  "score": 6.53,
+  "verdict": "MALICIOUS",
+  "verdict_reasons": [
+    "score 7.91 \u2265 7"
+  ],
+  "detections": [
+    {
+      "type": "suspicious_strings",
+      "source": "strings",
+      "summary": "44 suspicious strings across 6 categories",
+      "score": 3.5,
+      "count": 44,
+      "counts": {
+        "ips": 2,
+        "packer": 1,
+        "defense_evasion": 2,
+        "file_paths": 1,
+        "urls": 8,
+        "domains": 31
+      },
+      "details": {
+        "ips": [
+          "1.3.6.1.4.1.311.64.1.1",
+          "2.5.29.37"
+        ],
+        "packer": [
+          "[ERROR compression word at %p is outside message]"
+        ],
+        "defense_evasion": [
+          "EtwEventWrite",
+          "EtwEventWriteTransfer"
+        ],
+        "file_paths": [
+          ":>:W:\\:"
+        ],
+        "urls": [
+          "Chttp://www.microsoft.com/pkiops/crl/MicWinProPCA2011_2011-10-19.crl0a",
+          "Ehttp://www.microsoft.com/pkiops/certs/MicWinProPCA2011_2011-10-19.crt0",
+          "Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z",
+          ">http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0",
+          " http://www.microsoft.com/windows0",
+          "1http://www.microsoft.com/PKI/docs/CPS/default.htm0@",
+          "Ehttp://crl.microsoft.com/pki/crl/products/MicTimStaPCA_2010-07-01.crl0Z",
+          ">http://www.microsoft.com/pki/certs/MicTimStaPCA_2010-07-01.crt0"
+        ],
+        "domains": [
+          "Chttp://www.microsoft.com/pkiops/crl/MicWinProPCA2011_2011-10-19.crl0a",
+          "Ehttp://www.microsoft.com/pkiops/certs/MicWinProPCA2011_2011-10-19.crt0",
+          "Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z",
+          ">http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0",
+          " http://www.microsoft.com/windows0",
+          "1http://www.microsoft.com/PKI/docs/CPS/default.htm0@",
+          "Ehttp://crl.microsoft.com/pki/crl/products/MicTimStaPCA_2010-07-01.crl0Z",
+          ">http://www.microsoft.com/pki/certs/MicTimStaPCA_2010-07-01.crt0",
+          "update.microsoft.com",
+          "download.microsoft.com"
+        ]
+      }
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "dynamic resolution: 3 API(s) - api-ms-win-core-libraryloader-l1-2-0.dll!LoadLibraryExW, api-ms-win-core-libraryloader-l1-2-0.dll!GetProcAddress, api-ms-win-core-libraryloader-l1-2-0.dll!LoadLibraryExA",
+      "score": 0.6,
+      "category": "dynamic_resolution",
+      "functions": [
+        "api-ms-win-core-libraryloader-l1-2-0.dll!LoadLibraryExW",
+        "api-ms-win-core-libraryloader-l1-2-0.dll!GetProcAddress",
+        "api-ms-win-core-libraryloader-l1-2-0.dll!LoadLibraryExA"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "persistence: 2 API(s) - api-ms-win-core-registry-l1-1-0.dll!RegSetValueExW, api-ms-win-core-registry-l1-1-0.dll!RegCreateKeyExW",
+      "score": 2.0,
+      "category": "persistence",
+      "functions": [
+        "api-ms-win-core-registry-l1-1-0.dll!RegSetValueExW",
+        "api-ms-win-core-registry-l1-1-0.dll!RegCreateKeyExW"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "network: 5 API(s) - WS2_32.dll!socket, WS2_32.dll!send, WS2_32.dll!connect, WS2_32.dll!GetAddrInfoW\u2026",
+      "score": 2.0,
+      "category": "network",
+      "functions": [
+        "WS2_32.dll!socket",
+        "WS2_32.dll!send",
+        "WS2_32.dll!connect",
+        "WS2_32.dll!GetAddrInfoW",
+        "WS2_32.dll!WSAStartup"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "evasion: 1 API(s) - api-ms-win-core-debug-l1-1-1.dll!OutputDebugStringA",
+      "score": 1.0,
+      "category": "evasion",
+      "functions": [
+        "api-ms-win-core-debug-l1-1-1.dll!OutputDebugStringA"
+      ]
+    },
+    {
+      "type": "capa",
+      "source": "capa",
+      "summary": "33 capabilities (3 high-signal)",
+      "score": 5.0,
+      "capabilities": [
+        "link function at runtime on Windows",
+        "connect socket",
+        "create thread",
+        "resolve function by parsing PE exports",
+        "check for software breakpoints",
+        "query or enumerate registry value",
+        "read file on Windows",
+        "check OS version",
+        "inspect section memory permissions",
+        "send data on socket",
+        "send data",
+        "get socket status",
+        "initialize Winsock library",
+        "generate random numbers via RtlGenRandom",
+        "set socket configuration",
+        "get common file path",
+        "get socket information",
+        "get local IPv4 addresses",
+        "receive data on socket",
+        "receive data",
+        "query or enumerate registry key",
+        "delete registry key",
+        "delete registry value",
+        "set registry value",
+        "resolve DNS",
+        "query environment variable",
+        "start service",
+        "check for time delay via GetTickCount",
+        "persist via Windows service",
+        "link many functions at runtime",
+        "encrypt data using RC4 PRGA",
+        "encrypt data using RC4 KSA",
+        "print debug messages"
+      ]
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "suspicious_import",
+      "raw": 5.6,
+      "cap": 6,
+      "counted": 5.6
+    },
+    {
+      "type": "capa",
+      "raw": 5.0,
+      "cap": 5,
+      "counted": 5.0
+    },
+    {
+      "type": "suspicious_strings",
+      "raw": 3.5,
+      "cap": 3.5,
+      "counted": 3.5
+    }
+  ],
+  "context": {
+    "pe_analysis": {
+      "entry_point": "0x26530",
+      "image_base": "0x5fd80000",
+      "subsystem": 3,
+      "machine": "0x14c",
+      "is_dll": true,
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_address": "0x1000",
+          "vsize": 453967,
+          "size": 454144,
+          "entropy": 6.62,
+          "flags": "R-X"
+        },
+        {
+          "name": ".data",
+          "virtual_address": "0x70000",
+          "vsize": 5284,
+          "size": 1024,
+          "entropy": 1.42,
+          "flags": "RW-"
+        },
+        {
+          "name": ".idata",
+          "virtual_address": "0x72000",
+          "vsize": 6580,
+          "size": 6656,
+          "entropy": 5.37,
+          "flags": "R--"
+        },
+        {
+          "name": ".didat",
+          "virtual_address": "0x74000",
+          "vsize": 180,
+          "size": 512,
+          "entropy": 1.82,
+          "flags": "RW-"
+        },
+        {
+          "name": ".rsrc",
+          "virtual_address": "0x75000",
+          "vsize": 34064,
+          "size": 34304,
+          "entropy": 3.79,
+          "flags": "R--"
+        },
+        {
+          "name": ".reloc",
+          "virtual_address": "0x7e000",
+          "vsize": 23948,
+          "size": 24064,
+          "entropy": 6.81,
+          "flags": "R--"
+        }
+      ],
+      "suspicious_imports": [
+        {
+          "dll": "api-ms-win-core-libraryloader-l1-2-0.dll",
+          "function": "LoadLibraryExW",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "api-ms-win-core-libraryloader-l1-2-0.dll",
+          "function": "GetProcAddress",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "api-ms-win-core-libraryloader-l1-2-0.dll",
+          "function": "LoadLibraryExA",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "api-ms-win-core-registry-l1-1-0.dll",
+          "function": "RegSetValueExW",
+          "category": "persistence"
+        },
+        {
+          "dll": "api-ms-win-core-registry-l1-1-0.dll",
+          "function": "RegCreateKeyExW",
+          "category": "persistence"
+        },
+        {
+          "dll": "WS2_32.dll",
+          "function": "socket",
+          "category": "network"
+        },
+        {
+          "dll": "WS2_32.dll",
+          "function": "send",
+          "category": "network"
+        },
+        {
+          "dll": "WS2_32.dll",
+          "function": "connect",
+          "category": "network"
+        },
+        {
+          "dll": "WS2_32.dll",
+          "function": "GetAddrInfoW",
+          "category": "network"
+        },
+        {
+          "dll": "WS2_32.dll",
+          "function": "WSAStartup",
+          "category": "network"
+        },
+        {
+          "dll": "api-ms-win-core-debug-l1-1-1.dll",
+          "function": "OutputDebugStringA",
+          "category": "evasion"
+        }
+      ],
+      "compile_time": "2015-10-30T02:27:30+00:00",
+      "signed": true,
+      "version_info": {
+        "CompanyName": "Microsoft Corporation",
+        "ProductName": "Microsoft\u00ae Windows\u00ae Operating System",
+        "FileDescription": "DNS Client API DLL",
+        "OriginalFilename": "dnsapi",
+        "FileVersion": "10.0.10586.0 (th2_release.151029-1700)"
+      },
+      "overlay_size": 13360,
+      "import_count": 201
+    },
+    "pepper_findings": [
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "[-] Suspicious section (entropy) ratio: 0/6",
+      "[-] Suspicious section (name) ratio: 1/6"
+    ],
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Windows PE executable | contains URLs (possible downloader) | contains IP addresses (possible C2)",
+    "execution_environment": "persistence | evasion / anti-debug | network communication",
+    "threat_landscape": "Critical",
+    "target_profile": "System-level | Network communication"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [
+      "3 independent tools flagged the file - increased confidence"
+    ],
+    "evolution_patterns": [
+      "Anti-debugging APIs"
+    ],
+    "false_positive_risk": "Low"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [
+      "api-ms-win-core-registry-l1-1-0.dll!RegSetValueExW",
+      "api-ms-win-core-registry-l1-1-0.dll!RegCreateKeyExW"
+    ],
+    "evasion": [
+      "api-ms-win-core-debug-l1-1-1.dll!OutputDebugStringA"
+    ],
+    "network": [
+      "WS2_32.dll!socket",
+      "WS2_32.dll!send",
+      "WS2_32.dll!connect",
+      "WS2_32.dll!GetAddrInfoW",
+      "WS2_32.dll!WSAStartup"
+    ],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [],
+    "privilege_escalation": [],
+    "dynamic_resolution": [
+      "api-ms-win-core-libraryloader-l1-2-0.dll!LoadLibraryExW",
+      "api-ms-win-core-libraryloader-l1-2-0.dll!GetProcAddress",
+      "api-ms-win-core-libraryloader-l1-2-0.dll!LoadLibraryExA"
+    ],
+    "file_enumeration": []
+  },
+  "threat_model": {
+    "tactics": {
+      "Defense Evasion": [
+        "capa",
+        "dynamic resolution",
+        "evasion",
+        "strings:defense_evasion",
+        "strings:packer"
+      ],
+      "Persistence": [
+        "capa",
+        "persistence"
+      ],
+      "Command and Control": [
+        "network"
+      ],
+      "Execution": [
+        "capa"
+      ],
+      "Discovery": [
+        "capa"
+      ]
+    },
+    "techniques": [
+      {
+        "id": "T1112",
+        "name": "Modify Registry",
+        "evidence": "RegSetValueExW"
+      },
+      {
+        "id": "T1027.002",
+        "name": "Software Packing",
+        "evidence": "strings:packer"
+      },
+      {
+        "id": "T1562",
+        "name": "Impair Defenses",
+        "evidence": "strings:defense_evasion"
+      },
+      {
+        "id": "T1129",
+        "name": "Shared Modules",
+        "evidence": "capa: link function at runtime on Windows"
+      },
+      {
+        "id": "T1012",
+        "name": "Query Registry",
+        "evidence": "capa: query or enumerate registry value"
+      },
+      {
+        "id": "T1082",
+        "name": "System Information Discovery",
+        "evidence": "capa: check OS version"
+      },
+      {
+        "id": "T1016",
+        "name": "System Network Configuration Discovery",
+        "evidence": "capa: get socket status"
+      },
+      {
+        "id": "T1083",
+        "name": "File and Directory Discovery",
+        "evidence": "capa: get common file path"
+      },
+      {
+        "id": "T1016",
+        "name": "System Network Configuration Discovery",
+        "evidence": "capa: get socket information"
+      },
+      {
+        "id": "T1016",
+        "name": "System Network Configuration Discovery",
+        "evidence": "capa: get local IPv4 addresses"
+      },
+      {
+        "id": "T1012",
+        "name": "Query Registry",
+        "evidence": "capa: query or enumerate registry key"
+      },
+      {
+        "id": "T1112",
+        "name": "Modify Registry",
+        "evidence": "capa: delete registry key"
+      },
+      {
+        "id": "T1112",
+        "name": "Modify Registry",
+        "evidence": "capa: delete registry value"
+      },
+      {
+        "id": "T1082",
+        "name": "System Information Discovery",
+        "evidence": "capa: query environment variable"
+      },
+      {
+        "id": "T1543.003",
+        "name": "Create or Modify System Process",
+        "evidence": "capa: start service"
+      },
+      {
+        "id": "T1543.003",
+        "name": "Create or Modify System Process",
+        "evidence": "capa: persist via Windows service"
+      },
+      {
+        "id": "T1569.002",
+        "name": "System Services",
+        "evidence": "capa: persist via Windows service"
+      },
+      {
+        "id": "T1129",
+        "name": "Shared Modules",
+        "evidence": "capa: link many functions at runtime"
+      },
+      {
+        "id": "T1027",
+        "name": "Obfuscated Files or Information",
+        "evidence": "capa: encrypt data using RC4 PRGA"
+      },
+      {
+        "id": "T1027",
+        "name": "Obfuscated Files or Information",
+        "evidence": "capa: encrypt data using RC4 KSA"
+      }
+    ],
+    "impact_assessment": "HIGH (persistence, network comms)",
+    "propagation_methods": [
+      "Network downloader / C2"
+    ]
+  },
+  "detection_recommendations": [
+    {
+      "type": "endpoint",
+      "rule": "Monitor Run keys, new services and scheduled tasks (Sysmon EID 12/13, 4698)",
+      "priority": "Medium"
+    },
+    {
+      "type": "network",
+      "rule": "Block/alert on: Chttp://www.microsoft.com/pkiops/crl/MicWinProPCA2011_2011-10-19.crl0a, Ehttp://www.microsoft.com/pkiops/certs/MicWinProPCA2011_2011-10-19.crt0, Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z, 1.3.6.1.4.1.311.64.1.1",
+      "priority": "Medium"
+    },
+    {
+      "type": "hunting",
+      "rule": "Hunt on imphash 4af8102a5c2fcab07af382ea81b5742a across your fleet",
+      "priority": "Low"
+    }
+  ],
+  "confidence_score": 82.5,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "Binwalk (embedded content): 'binwalk' not found in PATH",
+    "FLOSS Obfuscated Strings: timed out after 300s",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None",
+    "AI Malicious-URL Classifier (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "capa-source/tests/data/17264e3126a97c319a6a0c61e6da951e.dll_",
+    "path": "capa-source/tests/data/17264e3126a97c319a6a0c61e6da951e.dll_",
+    "size": 535088,
+    "modified": "2026-12-17T17:46:42",
+    "extension": ".dll_",
+    "detected_type": "pe",
+    "magic_bytes": "4d5a90000300000004000000ffff0000",
+    "type": "PE32 executable for MS Windows 10.00 (DLL), Intel i386, 6 sections",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : 17264e3126a97c319a6a0c61e6da951e.dll_\nDirectory                       : /tmp/capa-source/tests/data\nFile Size                       : 535 kB\nFile Modification Date/Time     : 2026:12:17 17:46:42+03:30\nFile Access Date/Time           : 2026:12:17 21:02:33+03:30\nFile Inode Change Date/Time     : 2026:12:17 17:46:42+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : Win32 DLL\nFile Type Extension             : dll\nMIME Type                       : application/octet-stream\nMachine Type                    : Intel 386 or later, and compatibles\nTime Stamp                      : 2015:10:30 05:57:30+03:30\nImage File Characteristics      : Executable, 32-bit, DLL\nPE Type                         : PE32\nLinker Version                  : 12.10\nCode Size                       : 454144\nInitialized Data Size           : 71168\nUninitialized Data Size         : 0\nEntry Point                     : 0x26530\nOS Version                      : 10.0\nImage Version                   : 10.0\nSubsystem Version               : 10.0\nSubsystem                       : Windows command line\nFile Version Number             : 10.0.10586.0\nProduct Version Number          : 10.0.10586.0\nFile Flags Mask                 : 0x003f\nFile Flags                      : (none)\nFile OS                         : Windows NT 32-bit\nObject File Type                : Dynamic link library\nFile Subtype                    : 0\nLanguage Code                   : English (U.S.)\nCharacter Set                   : Unicode\nCompany Name                    : Microsoft Corporation\nFile Description                : DNS Client API DLL\nFile Version                    : 10.0.10586.0 (th2_release.151029-1700)\nInternal Name                   : dnsapi\nLegal Copyright                 : \u00a9 Microsoft Corporation. All rights reserved.\nOriginal File Name              : dnsapi\nProduct Name                    : Microsoft\u00ae Windows\u00ae Operating System\nProduct Version                 : 10.0.10586.0\nWarning                         : Possibly corrupt Version resource\nPDB Modify Date                 : 2015:10:30 05:57:30+03:30\nPDB Age                         : 1\nPDB File Name                   : dnsapi.pdb\n",
+    "entropy_avg": 6.096,
+    "entropy_map": [
+      4.61,
+      4.72,
+      4.08,
+      4.48,
+      5.51,
+      5.26,
+      6.42,
+      6.4,
+      6.14,
+      6.34,
+      6.26,
+      6.03,
+      6.23,
+      6.4,
+      6.29,
+      6.32,
+      6.41,
+      6.3,
+      6.44,
+      6.38,
+      6.36,
+      6.37,
+      6.32,
+      6.16,
+      6.42,
+      6.31,
+      6.44,
+      6.38,
+      6.42,
+      6.58,
+      6.28,
+      6.44,
+      6.47,
+      6.57,
+      6.55,
+      6.41,
+      6.38,
+      6.4,
+      6.57,
+      6.53,
+      6.53,
+      6.36,
+      6.45,
+      6.32,
+      6.43,
+      6.43,
+      6.47,
+      6.5,
+      6.59,
+      6.56,
+      6.46,
+      6.45,
+      6.5,
+      6.14,
+      5.06,
+      4.55,
+      3.82,
+      3.78,
+      3.58,
+      5.3,
+      6.82,
+      6.82,
+      7.5,
+      7.36
+    ]
+  },
+  "hashes": {
+    "md5": "17264e3126a97c319a6a0c61e6da951e",
+    "sha1": "34de13bbfceec51471b02e41866d23805b8017b0",
+    "sha256": "3242434f9894f1d6e706d21a5e544659cf429b361a28e147b7fef9a08edc56d5",
+    "sha512": "026f7c0ac17582750adc14e1eb8b5e11984710c7fb183bb95137b04a4d6cc28fb3c959e0e7553c275622edc39b1869601da450997318a7a91ff2b59e41ec17b5",
+    "ssdeep": "12288:1PBCc7nvE1xY1+9j7GC9Zmqfektt4MscFkglT:1PBCc7v4C1+9j7GIZmqftsckA",
+    "tlsh": "T123B44B73E1889278E5F213B16E2C366AD92FB4684B1090DB32C457F8E9356D4EE32357",
+    "imphash": "4af8102a5c2fcab07af382ea81b5742a"
+  },
+  "iocs": {
+    "urls": [
+      "Chttp://www.microsoft.com/pkiops/crl/MicWinProPCA2011_2011-10-19.crl0a",
+      "Ehttp://www.microsoft.com/pkiops/certs/MicWinProPCA2011_2011-10-19.crt0",
+      "Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z",
+      ">http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0",
+      " http://www.microsoft.com/windows0",
+      "1http://www.microsoft.com/PKI/docs/CPS/default.htm0@",
+      "Ehttp://crl.microsoft.com/pki/crl/products/MicTimStaPCA_2010-07-01.crl0Z",
+      ">http://www.microsoft.com/pki/certs/MicTimStaPCA_2010-07-01.crt0"
+    ],
+    "ips": [
+      "1.3.6.1.4.1.311.64.1.1",
+      "2.5.29.37"
+    ],
+    "domains": [
+      "Chttp://www.microsoft.com/pkiops/crl/MicWinProPCA2011_2011-10-19.crl0a",
+      "Ehttp://www.microsoft.com/pkiops/certs/MicWinProPCA2011_2011-10-19.crt0",
+      "Ehttp://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z",
+      ">http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0",
+      " http://www.microsoft.com/windows0",
+      "1http://www.microsoft.com/PKI/docs/CPS/default.htm0@",
+      "Ehttp://crl.microsoft.com/pki/crl/products/MicTimStaPCA_2010-07-01.crl0Z",
+      ">http://www.microsoft.com/pki/certs/MicTimStaPCA_2010-07-01.crt0",
+      "update.microsoft.com",
+      "download.microsoft.com",
+      "microsoftupdate.com",
+      "windowsupdate.com",
+      "windowsupdate.microsoft.com",
+      "validation-v2.sls.microsoft.com",
+      "activation-v2.sls.microsoft.com",
+      "www.technet.com",
+      "technet.com",
+      "technet.microsoft.com",
+      "www.msdn.com",
+      "msdn.com",
+      "www.msn.com",
+      "msn.com",
+      "go.microsoft.com",
+      "msdn.microsoft.com",
+      "office.microsoft.com"
+    ],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.33402180671691895,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.007513523101806641,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.005234241485595703,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.010299205780029297,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.00872945785522461,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.1154794692993164,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 28.235409021377563,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 2.583299398422241,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.0003037452697753906,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.5244829654693604,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "ok",
+      "duration": 0.42600202560424805,
+      "findings": 4,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.00018906593322753906,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.0003561973571777344,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "skipped",
+      "duration": 0.0006077289581298828,
+      "findings": 0,
+      "note": "'binwalk' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.0004379749298095703,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.00015974044799804688,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "ok",
+      "duration": 253.6368532180786,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "timeout",
+      "duration": 300.22400188446045,
+      "findings": 0,
+      "note": "timed out after 300s",
+      "applicable": true
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.8844578266143799,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.0001499652862548828,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.00013518333435058594,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.0001385211944580078,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.00020360946655273438,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.026366233825683594,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.006470441818237305,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.0001609325408935547,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_17264e3126a97c319a6a_3242434f\n{\n  meta:\n    description = \"Exact match for 17264e3126a97c319a6a0c61e6da951e.dll_\"\n    sha256 = \"3242434f9894f1d6e706d21a5e544659cf429b361a28e147b7fef9a08edc56d5\"\n  condition:\n    hash.sha256(0, filesize) == \"3242434f9894f1d6e706d21a5e544659cf429b361a28e147b7fef9a08edc56d5\"\n}\n\nrule auto_heur_17264e3126a97c319a6a_3242434f\n{\n  meta:\n    description = \"Auto-generated heuristic - REVIEW before deployment\"\n    sha256 = \"3242434f9894f1d6e706d21a5e544659cf429b361a28e147b7fef9a08edc56d5\"\n  strings:\n    $s0 = \"EtwEventWrite\" ascii wide\n    $s1 = \"mpress\" ascii wide\n  condition:\n    uint16(0) == 0x5A4D and 2 of ($s*)\n}\n",
+  "strings_count": 2666,
+  "confidence_factors": {
+    "tool coverage": 50,
+    "corroboration": 100,
+    "signal strength": 100,
+    "false-positive outlook": 80
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "virtual_address": "0x1000",
+      "vsize": 453967,
+      "size": 454144,
+      "entropy": 6.62,
+      "flags": "R-X"
+    },
+    {
+      "name": ".data",
+      "virtual_address": "0x70000",
+      "vsize": 5284,
+      "size": 1024,
+      "entropy": 1.42,
+      "flags": "RW-"
+    },
+    {
+      "name": ".idata",
+      "virtual_address": "0x72000",
+      "vsize": 6580,
+      "size": 6656,
+      "entropy": 5.37,
+      "flags": "R--"
+    },
+    {
+      "name": ".didat",
+      "virtual_address": "0x74000",
+      "vsize": 180,
+      "size": 512,
+      "entropy": 1.82,
+      "flags": "RW-"
+    },
+    {
+      "name": ".rsrc",
+      "virtual_address": "0x75000",
+      "vsize": 34064,
+      "size": 34304,
+      "entropy": 3.79,
+      "flags": "R--"
+    },
+    {
+      "name": ".reloc",
+      "virtual_address": "0x7e000",
+      "vsize": 23948,
+      "size": 24064,
+      "entropy": 6.81,
+      "flags": "R--"
+    }
+  ]
+}

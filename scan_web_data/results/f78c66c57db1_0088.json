@@ -1,0 +1,950 @@
+{
+  "raw_score": 14.0,
+  "normalized_score": 7.89,
+  "score_percentage": 78.9,
+  "score": 6.96,
+  "verdict": "MALICIOUS",
+  "verdict_reasons": [
+    "score 7.89 \u2265 7"
+  ],
+  "detections": [
+    {
+      "type": "antivirus",
+      "source": "clamav",
+      "summary": "ClamAV: YARA.MALPEDIA_Win_Newpass_Auto.UNOFFICIAL",
+      "score": 3.0,
+      "signature": "YARA.MALPEDIA_Win_Newpass_Auto.UNOFFICIAL",
+      "engine": "clamav"
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "dynamic resolution: 3 API(s) - KERNEL32.dll!GetProcAddress, KERNEL32.dll!LoadLibraryA, KERNEL32.dll!LoadLibraryExW",
+      "score": 0.6,
+      "category": "dynamic_resolution",
+      "functions": [
+        "KERNEL32.dll!GetProcAddress",
+        "KERNEL32.dll!LoadLibraryA",
+        "KERNEL32.dll!LoadLibraryExW"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "file enumeration: 1 API(s) - KERNEL32.dll!FindFirstFileExW",
+      "score": 0.2,
+      "category": "file_enumeration",
+      "functions": [
+        "KERNEL32.dll!FindFirstFileExW"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "evasion: 2 API(s) - KERNEL32.dll!IsDebuggerPresent, KERNEL32.dll!OutputDebugStringW",
+      "score": 2.0,
+      "category": "evasion",
+      "functions": [
+        "KERNEL32.dll!IsDebuggerPresent",
+        "KERNEL32.dll!OutputDebugStringW"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "crypto: 5 API(s) - ADVAPI32.dll!CryptEncrypt, ADVAPI32.dll!CryptAcquireContextW, ADVAPI32.dll!CryptImportKey, ADVAPI32.dll!CryptHashData\u2026",
+      "score": 2.0,
+      "category": "crypto",
+      "functions": [
+        "ADVAPI32.dll!CryptEncrypt",
+        "ADVAPI32.dll!CryptAcquireContextW",
+        "ADVAPI32.dll!CryptImportKey",
+        "ADVAPI32.dll!CryptHashData",
+        "ADVAPI32.dll!CryptDecrypt"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "persistence: 3 API(s) - ADVAPI32.dll!RegSetValueExW, ADVAPI32.dll!RegCreateKeyExW, ADVAPI32.dll!CreateServiceW",
+      "score": 2.5,
+      "category": "persistence",
+      "functions": [
+        "ADVAPI32.dll!RegSetValueExW",
+        "ADVAPI32.dll!RegCreateKeyExW",
+        "ADVAPI32.dll!CreateServiceW"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "execution: 1 API(s) - SHELL32.dll!ShellExecuteExW",
+      "score": 0.8,
+      "category": "execution",
+      "functions": [
+        "SHELL32.dll!ShellExecuteExW"
+      ]
+    },
+    {
+      "type": "capa",
+      "source": "capa",
+      "summary": "43 capabilities (3 high-signal)",
+      "score": 5.0,
+      "capabilities": [
+        "create or open mutex on Windows",
+        "link function at runtime on Windows",
+        "encode data using XOR",
+        "get file attributes",
+        "create thread",
+        "get process heap flags",
+        "create new key via CryptAcquireContext",
+        "copy file",
+        "check if file exists",
+        "create directory",
+        "terminate process",
+        "set current directory",
+        "allocate thread local storage",
+        "set thread local storage value",
+        "write file on Windows",
+        "read file on Windows",
+        "move file",
+        "delete file",
+        "query environment variable",
+        "get common file path",
+        "resolve function by parsing PE exports",
+        "get system information on Windows",
+        "parse PE header",
+        "get number of processors",
+        "schedule task via ITaskScheduler",
+        "check OS version",
+        "enumerate services",
+        "persist via Windows service",
+        "create service",
+        "get session user name",
+        "encrypt data using AES via WinAPI",
+        "encrypt or decrypt via WinCrypt",
+        "hash data with MD5",
+        "initialize hashing via WinCrypt",
+        "hash data via WinCrypt",
+        "generate random numbers via WinAPI",
+        "set registry value",
+        "query or enumerate registry value",
+        "get thread local storage value",
+        "print debug messages",
+        "link many functions at runtime",
+        "reference analysis tools strings",
+        "linked against CPP standard library"
+      ]
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "suspicious_import",
+      "raw": 8.1,
+      "cap": 6,
+      "counted": 6
+    },
+    {
+      "type": "capa",
+      "raw": 5.0,
+      "cap": 5,
+      "counted": 5.0
+    },
+    {
+      "type": "antivirus",
+      "raw": 3.0,
+      "cap": 12,
+      "counted": 3.0
+    }
+  ],
+  "context": {
+    "pe_analysis": {
+      "entry_point": "0x34818",
+      "image_base": "0x180000000",
+      "subsystem": 2,
+      "machine": "0x8664",
+      "is_dll": true,
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_address": "0x1000",
+          "vsize": 339820,
+          "size": 339968,
+          "entropy": 6.45,
+          "flags": "R-X"
+        },
+        {
+          "name": ".rdata",
+          "virtual_address": "0x54000",
+          "vsize": 204176,
+          "size": 204288,
+          "entropy": 4.97,
+          "flags": "R--"
+        },
+        {
+          "name": ".data",
+          "virtual_address": "0x86000",
+          "vsize": 60136,
+          "size": 8704,
+          "entropy": 3.23,
+          "flags": "RW-"
+        },
+        {
+          "name": ".pdata",
+          "virtual_address": "0x95000",
+          "vsize": 15408,
+          "size": 15872,
+          "entropy": 5.66,
+          "flags": "R--"
+        },
+        {
+          "name": ".rsrc",
+          "virtual_address": "0x99000",
+          "vsize": 1168,
+          "size": 1536,
+          "entropy": 2.72,
+          "flags": "R--"
+        },
+        {
+          "name": ".reloc",
+          "virtual_address": "0x9a000",
+          "vsize": 8016,
+          "size": 8192,
+          "entropy": 5.44,
+          "flags": "R--"
+        }
+      ],
+      "suspicious_imports": [
+        {
+          "dll": "KERNEL32.dll",
+          "function": "GetProcAddress",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "LoadLibraryA",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "FindFirstFileExW",
+          "category": "file_enumeration"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "IsDebuggerPresent",
+          "category": "evasion"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "LoadLibraryExW",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "OutputDebugStringW",
+          "category": "evasion"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "CryptEncrypt",
+          "category": "crypto"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "CryptAcquireContextW",
+          "category": "crypto"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "CryptImportKey",
+          "category": "crypto"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "RegSetValueExW",
+          "category": "persistence"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "RegCreateKeyExW",
+          "category": "persistence"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "CryptHashData",
+          "category": "crypto"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "CryptDecrypt",
+          "category": "crypto"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "CreateServiceW",
+          "category": "persistence"
+        },
+        {
+          "dll": "SHELL32.dll",
+          "function": "ShellExecuteExW",
+          "category": "execution"
+        }
+      ],
+      "compile_time": "2020-05-15T10:56:55+00:00",
+      "signed": false,
+      "version_info": {
+        "CompanyName": "Microsoft Corporation",
+        "ProductName": "lib3DXquery.dll",
+        "FileDescription": "Touch Keyboard and Handwriting Panel Helper",
+        "OriginalFilename": "lib3DXquery.dll",
+        "FileVersion": "12.0.1.1018"
+      },
+      "import_count": 159
+    },
+    "pepper_findings": [
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "[-] Suspicious section (entropy) ratio: 0/6",
+      "[-] Suspicious section (name) ratio: 1/6"
+    ],
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Windows PE executable",
+    "execution_environment": "persistence | evasion / anti-debug",
+    "threat_landscape": "Critical",
+    "target_profile": "System-level | Data theft / encryption"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [
+      "3 independent tools flagged the file - increased confidence"
+    ],
+    "evolution_patterns": [
+      "Anti-debugging APIs"
+    ],
+    "false_positive_risk": "Very Low"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [
+      "ADVAPI32.dll!RegSetValueExW",
+      "ADVAPI32.dll!RegCreateKeyExW",
+      "ADVAPI32.dll!CreateServiceW"
+    ],
+    "evasion": [
+      "KERNEL32.dll!IsDebuggerPresent",
+      "KERNEL32.dll!OutputDebugStringW"
+    ],
+    "network": [],
+    "crypto": [
+      "ADVAPI32.dll!CryptEncrypt",
+      "ADVAPI32.dll!CryptAcquireContextW",
+      "ADVAPI32.dll!CryptImportKey",
+      "ADVAPI32.dll!CryptHashData",
+      "ADVAPI32.dll!CryptDecrypt"
+    ],
+    "keylogging": [],
+    "execution": [
+      "SHELL32.dll!ShellExecuteExW"
+    ],
+    "privilege_escalation": [],
+    "dynamic_resolution": [
+      "KERNEL32.dll!GetProcAddress",
+      "KERNEL32.dll!LoadLibraryA",
+      "KERNEL32.dll!LoadLibraryExW"
+    ],
+    "file_enumeration": [
+      "KERNEL32.dll!FindFirstFileExW"
+    ]
+  },
+  "threat_model": {
+    "tactics": {
+      "Defense Evasion": [
+        "capa",
+        "dynamic resolution",
+        "evasion"
+      ],
+      "Discovery": [
+        "capa",
+        "file enumeration"
+      ],
+      "Impact": [
+        "crypto"
+      ],
+      "Persistence": [
+        "capa",
+        "persistence"
+      ],
+      "Execution": [
+        "capa",
+        "execution"
+      ]
+    },
+    "techniques": [
+      {
+        "id": "T1622",
+        "name": "Debugger Evasion",
+        "evidence": "IsDebuggerPresent"
+      },
+      {
+        "id": "T1112",
+        "name": "Modify Registry",
+        "evidence": "RegSetValueExW"
+      },
+      {
+        "id": "T1543.003",
+        "name": "Windows Service",
+        "evidence": "CreateServiceW"
+      },
+      {
+        "id": "T1106",
+        "name": "Native API",
+        "evidence": "ShellExecuteExW"
+      },
+      {
+        "id": "T1129",
+        "name": "Shared Modules",
+        "evidence": "capa: link function at runtime on Windows"
+      },
+      {
+        "id": "T1027",
+        "name": "Obfuscated Files or Information",
+        "evidence": "capa: encode data using XOR"
+      },
+      {
+        "id": "T1057",
+        "name": "Process Discovery",
+        "evidence": "capa: get process heap flags"
+      },
+      {
+        "id": "T1027",
+        "name": "Obfuscated Files or Information",
+        "evidence": "capa: create new key via CryptAcquireContext"
+      },
+      {
+        "id": "T1083",
+        "name": "File and Directory Discovery",
+        "evidence": "capa: check if file exists"
+      },
+      {
+        "id": "T1082",
+        "name": "System Information Discovery",
+        "evidence": "capa: query environment variable"
+      },
+      {
+        "id": "T1083",
+        "name": "File and Directory Discovery",
+        "evidence": "capa: get common file path"
+      },
+      {
+        "id": "T1082",
+        "name": "System Information Discovery",
+        "evidence": "capa: get system information on Windows"
+      },
+      {
+        "id": "T1129",
+        "name": "Shared Modules",
+        "evidence": "capa: parse PE header"
+      },
+      {
+        "id": "T1082",
+        "name": "System Information Discovery",
+        "evidence": "capa: get number of processors"
+      },
+      {
+        "id": "T1053.005",
+        "name": "Scheduled Task/Job",
+        "evidence": "capa: schedule task via ITaskScheduler"
+      },
+      {
+        "id": "T1082",
+        "name": "System Information Discovery",
+        "evidence": "capa: check OS version"
+      },
+      {
+        "id": "T1007",
+        "name": "System Service Discovery",
+        "evidence": "capa: enumerate services"
+      },
+      {
+        "id": "T1543.003",
+        "name": "Create or Modify System Process",
+        "evidence": "capa: persist via Windows service"
+      },
+      {
+        "id": "T1569.002",
+        "name": "System Services",
+        "evidence": "capa: persist via Windows service"
+      },
+      {
+        "id": "T1543.003",
+        "name": "Create or Modify System Process",
+        "evidence": "capa: create service"
+      },
+      {
+        "id": "T1569.002",
+        "name": "System Services",
+        "evidence": "capa: create service"
+      },
+      {
+        "id": "T1033",
+        "name": "System Owner/User Discovery",
+        "evidence": "capa: get session user name"
+      },
+      {
+        "id": "T1087",
+        "name": "Account Discovery",
+        "evidence": "capa: get session user name"
+      },
+      {
+        "id": "T1027",
+        "name": "Obfuscated Files or Information",
+        "evidence": "capa: encrypt data using AES via WinAPI"
+      },
+      {
+        "id": "T1027",
+        "name": "Obfuscated Files or Information",
+        "evidence": "capa: encrypt or decrypt via WinCrypt"
+      },
+      {
+        "id": "T1012",
+        "name": "Query Registry",
+        "evidence": "capa: query or enumerate registry value"
+      },
+      {
+        "id": "T1129",
+        "name": "Shared Modules",
+        "evidence": "capa: link many functions at runtime"
+      }
+    ],
+    "impact_assessment": "HIGH (persistence, data theft)",
+    "propagation_methods": [
+      "Unknown"
+    ]
+  },
+  "detection_recommendations": [
+    {
+      "type": "endpoint",
+      "rule": "Monitor Run keys, new services and scheduled tasks (Sysmon EID 12/13, 4698)",
+      "priority": "Medium"
+    },
+    {
+      "type": "hunting",
+      "rule": "Hunt on imphash 7522c93bf504b61c1f837018ffcc0beb across your fleet",
+      "priority": "Low"
+    }
+  ],
+  "confidence_score": 88.2,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "Binwalk (embedded content): 'binwalk' not found in PATH",
+    "FLOSS Obfuscated Strings: timed out after 300s",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "capa-source/tests/data/03b236b23b1ec37c663527c1f53af3fe.dll_",
+    "path": "capa-source/tests/data/03b236b23b1ec37c663527c1f53af3fe.dll_",
+    "size": 579584,
+    "modified": "2026-12-17T17:46:42",
+    "extension": ".dll_",
+    "detected_type": "pe",
+    "magic_bytes": "4d5a90000300000004000000ffff0000",
+    "type": "PE32+ executable for MS Windows 5.02 (DLL), x86-64, 6 sections",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : 03b236b23b1ec37c663527c1f53af3fe.dll_\nDirectory                       : /tmp/capa-source/tests/data\nFile Size                       : 580 kB\nFile Modification Date/Time     : 2026:12:17 17:46:42+03:30\nFile Access Date/Time           : 2026:12:17 19:14:55+03:30\nFile Inode Change Date/Time     : 2026:12:17 17:46:42+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : Win64 DLL\nFile Type Extension             : dll\nMIME Type                       : application/octet-stream\nMachine Type                    : AMD AMD64\nTime Stamp                      : 2020:05:15 15:26:55+04:30\nImage File Characteristics      : Executable, Large address aware, DLL\nPE Type                         : PE32+\nLinker Version                  : 12.0\nCode Size                       : 339968\nInitialized Data Size           : 290304\nUninitialized Data Size         : 0\nEntry Point                     : 0x34818\nOS Version                      : 5.2\nImage Version                   : 0.0\nSubsystem Version               : 5.2\nSubsystem                       : Windows GUI\nFile Version Number             : 1.0.0.1\nProduct Version Number          : 1.0.0.1\nFile Flags Mask                 : 0x003f\nFile Flags                      : (none)\nFile OS                         : Windows NT 32-bit\nObject File Type                : Unknown\nFile Subtype                    : 0\nLanguage Code                   : English (U.S.)\nCharacter Set                   : Unicode\nComments                        : Microsoft Windows Core Assembly\nCompany Name                    : Microsoft Corporation\nFile Description                : Touch Keyboard and Handwriting Panel Helper\nFile Version                    : 12.0.1.1018\nInternal Name                   : lib3DXquery.dll\nLegal Copyright                 : Avtorske pravice (c) Microsoft Corporation. Vse pravice pridr\u00c5\u00beane.\nOriginal File Name              : lib3DXquery.dll\nProduct Name                    : lib3DXquery.dll\nProduct Version                 : 12.0.1.1018\n",
+    "entropy_avg": 5.57,
+    "entropy_map": [
+      6.01,
+      6.29,
+      6.1,
+      5.87,
+      6.02,
+      6.03,
+      6.13,
+      6.26,
+      6.25,
+      6.15,
+      6.26,
+      6.23,
+      6.2,
+      6.29,
+      6.21,
+      5.83,
+      6.39,
+      6.32,
+      6.13,
+      6.05,
+      6.24,
+      6.48,
+      6.49,
+      6.45,
+      6.47,
+      6.3,
+      6.31,
+      6.39,
+      6.34,
+      6.47,
+      6.43,
+      6.45,
+      6.13,
+      6.45,
+      6.67,
+      6.56,
+      5.5,
+      5.39,
+      4.8,
+      3.15,
+      3.55,
+      4.91,
+      5.47,
+      2.61,
+      2.55,
+      2.51,
+      2.48,
+      2.49,
+      2.52,
+      5.39,
+      7.45,
+      7.32,
+      7.08,
+      6.48,
+      6.75,
+      3.01,
+      4.55,
+      4.79,
+      4.82,
+      5.17,
+      3.85,
+      5.37,
+      5.42,
+      5.44
+    ]
+  },
+  "hashes": {
+    "md5": "03b236b23b1ec37c663527c1f53af3fe",
+    "sha1": "f0dd2b59f121806be2a32eab99c70508ae3c383e",
+    "sha256": "6e730ea7b38ea80f2e852781f0a96e0bb16ebed8793a5ea4902e94c594bb6ae0",
+    "sha512": "e1a2c0d532b305f979a10a372563c2cac1ddcf617ff4cf1e0b0302ae16ec516850391cc9d1851e00987e7d9d88dba25a7fd6a0fcc82aa7ec2a0bb92129703ff8",
+    "ssdeep": "6144:sSfrOfXZaAE71RkakWMihPfX9ETRSdHKc4ioU9a4d+St36wk3pGOQb0/COSB:sWOPZaAE71SakWMi7HgUa4d+c69oOlC",
+    "tlsh": "T12BC47D09EA5807A9D4A7D17CC5A74602E3B2B48A1B31D7DF57A0722B1F23BE4573A370",
+    "imphash": "7522c93bf504b61c1f837018ffcc0beb"
+  },
+  "iocs": {
+    "urls": [],
+    "ips": [],
+    "domains": [],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.35465574264526367,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.00811004638671875,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.008547067642211914,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.016315460205078125,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.011532306671142578,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.08869695663452148,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 24.500980615615845,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 1.1183228492736816,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.00028014183044433594,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.47736668586730957,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "ok",
+      "duration": 0.3878004550933838,
+      "findings": 6,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.00018548965454101562,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.00040459632873535156,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "skipped",
+      "duration": 0.00024199485778808594,
+      "findings": 0,
+      "note": "'binwalk' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.00013875961303710938,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.0001385211944580078,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "ok",
+      "duration": 153.02734518051147,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "timeout",
+      "duration": 300.2462773323059,
+      "findings": 0,
+      "note": "timed out after 300s",
+      "applicable": true
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.7394094467163086,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.0001480579376220703,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.00013637542724609375,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.00013828277587890625,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.0001614093780517578,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.011260509490966797,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.00016355514526367188,
+      "findings": 0,
+      "note": "no URLs found in strings",
+      "applicable": false
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.00014019012451171875,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_03b236b23b1ec37c6635_6e730ea7\n{\n  meta:\n    description = \"Exact match for 03b236b23b1ec37c663527c1f53af3fe.dll_\"\n    sha256 = \"6e730ea7b38ea80f2e852781f0a96e0bb16ebed8793a5ea4902e94c594bb6ae0\"\n  condition:\n    hash.sha256(0, filesize) == \"6e730ea7b38ea80f2e852781f0a96e0bb16ebed8793a5ea4902e94c594bb6ae0\"\n}\n",
+  "strings_count": 1674,
+  "confidence_factors": {
+    "tool coverage": 53,
+    "corroboration": 100,
+    "signal strength": 100,
+    "false-positive outlook": 100
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "virtual_address": "0x1000",
+      "vsize": 339820,
+      "size": 339968,
+      "entropy": 6.45,
+      "flags": "R-X"
+    },
+    {
+      "name": ".rdata",
+      "virtual_address": "0x54000",
+      "vsize": 204176,
+      "size": 204288,
+      "entropy": 4.97,
+      "flags": "R--"
+    },
+    {
+      "name": ".data",
+      "virtual_address": "0x86000",
+      "vsize": 60136,
+      "size": 8704,
+      "entropy": 3.23,
+      "flags": "RW-"
+    },
+    {
+      "name": ".pdata",
+      "virtual_address": "0x95000",
+      "vsize": 15408,
+      "size": 15872,
+      "entropy": 5.66,
+      "flags": "R--"
+    },
+    {
+      "name": ".rsrc",
+      "virtual_address": "0x99000",
+      "vsize": 1168,
+      "size": 1536,
+      "entropy": 2.72,
+      "flags": "R--"
+    },
+    {
+      "name": ".reloc",
+      "virtual_address": "0x9a000",
+      "vsize": 8016,
+      "size": 8192,
+      "entropy": 5.44,
+      "flags": "R--"
+    }
+  ]
+}

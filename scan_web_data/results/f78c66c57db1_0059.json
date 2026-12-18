@@ -1,0 +1,447 @@
+{
+  "raw_score": 0.6,
+  "normalized_score": 1.37,
+  "score_percentage": 13.7,
+  "score": 0.52,
+  "verdict": "CLEAN",
+  "verdict_reasons": [],
+  "detections": [
+    {
+      "type": "suspicious_strings",
+      "source": "strings",
+      "summary": "6 suspicious strings across 2 categories",
+      "score": 0.6,
+      "count": 6,
+      "counts": {
+        "urls": 3,
+        "domains": 3
+      },
+      "details": {
+        "urls": [
+          "#     http://www.apache.org/licenses/LICENSE-2.0",
+          "            # see discussion here: https://github.com/mandiant/capa/pull/2742#issuecomment-3674146335",
+          "            # see discussion here: https://github.com/mandiant/capa/pull/2742#issuecomment-3667086165"
+        ],
+        "domains": [
+          "#     http://www.apache.org/licenses/LICENSE-2.0",
+          "            # see discussion here: https://github.com/mandiant/capa/pull/2742#issuecomment-3674146335",
+          "            # see discussion here: https://github.com/mandiant/capa/pull/2742#issuecomment-3667086165"
+        ]
+      }
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "suspicious_strings",
+      "raw": 0.6,
+      "cap": 3.5,
+      "counted": 0.6
+    }
+  ],
+  "context": {
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Unknown type | contains URLs (possible downloader)",
+    "execution_environment": "Standard",
+    "threat_landscape": "Low",
+    "target_profile": "General purpose"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [],
+    "evolution_patterns": [],
+    "false_positive_risk": "Medium"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [],
+    "evasion": [],
+    "network": [],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [],
+    "privilege_escalation": [],
+    "dynamic_resolution": [],
+    "file_enumeration": []
+  },
+  "threat_model": {
+    "tactics": {},
+    "techniques": [],
+    "impact_assessment": "LOW",
+    "propagation_methods": [
+      "Unknown"
+    ]
+  },
+  "detection_recommendations": [
+    {
+      "type": "network",
+      "rule": "Block/alert on: #     http://www.apache.org/licenses/LICENSE-2.0,             # see discussion here: https://github.com/mandiant/capa/pull/2742#issuecomment-3674146335,             # see discussion here: https://github.com/mandiant/capa/pull/2742#issuecomment-3667086165",
+      "priority": "Medium"
+    }
+  ],
+  "confidence_score": 37.6,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "Binwalk (embedded content): 'binwalk' not found in PATH",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None",
+    "AI Malicious-URL Classifier (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "capa-source/tests/test_idalib_features.py",
+    "path": "capa-source/tests/test_idalib_features.py",
+    "size": 3275,
+    "modified": "2026-12-17T17:41:33",
+    "extension": ".py",
+    "detected_type": "unknown",
+    "magic_bytes": "2320436f707972696768742032303230",
+    "type": "Python script, ASCII text executable",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : test_idalib_features.py\nDirectory                       : /tmp/capa-source/tests\nFile Size                       : 3.3 kB\nFile Modification Date/Time     : 2026:12:17 17:41:33+03:30\nFile Access Date/Time           : 2026:12:17 17:46:50+03:30\nFile Inode Change Date/Time     : 2026:12:17 17:41:33+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : TXT\nFile Type Extension             : txt\nMIME Type                       : text/plain\nMIME Encoding                   : us-ascii\nNewlines                        : Unix LF\nLine Count                      : 77\nWord Count                      : 384\n",
+    "entropy_avg": 3.983,
+    "entropy_map": [
+      4.32,
+      4.39,
+      3.81,
+      4.05,
+      4.63,
+      3.96,
+      3.97,
+      4.47,
+      4.23,
+      4.11,
+      3.92,
+      3.89,
+      4.07,
+      4.1,
+      4.09,
+      3.51,
+      3.72,
+      3.76,
+      3.76,
+      3.7,
+      3.82,
+      3.58,
+      4.11,
+      3.97,
+      4.19,
+      4.1,
+      4.38,
+      3.9,
+      4.5,
+      4.19,
+      3.79,
+      4.09,
+      4.18,
+      4.27,
+      3.92,
+      3.77,
+      3.89,
+      3.95,
+      3.75,
+      4.34,
+      4.2,
+      4.2,
+      3.59,
+      4.45,
+      2.71,
+      3.9,
+      3.54,
+      3.69,
+      3.69,
+      4.18,
+      4.23,
+      4.38,
+      4.17,
+      4.04,
+      3.44,
+      4.3,
+      2.96,
+      4.17,
+      3.62,
+      4.2,
+      4.31,
+      3.99,
+      3.81
+    ]
+  },
+  "hashes": {
+    "md5": "5f24d2383a901093f633d91de20de2fe",
+    "sha1": "46f046f87824c43712245e221d7b947f4cb7168f",
+    "sha256": "c4ce5f4e14d6f1a1bb8abc571f2c1db72252d791454a985130dce2bc4244b682",
+    "sha512": "514597ae0de8c06b33a2cf8c71d3e198cec04c3f812b436eaeddb486fd23fadd611af7c9998c3637a1b2946e4fba108923d2f4e3a76000db6986715922a14084",
+    "ssdeep": "96:o407HFh7675LJDvMy52KpS19VPcRO6I/aK56t60lUKaHE+uZ6:oP7HbURJDvMyiSXSJ/",
+    "tlsh": "T19061CA1E11DA912B2D9084E52E09D0A9F725C4DFF940411C389E82842FE5D5DD2BF7AA"
+  },
+  "iocs": {
+    "urls": [
+      "#     http://www.apache.org/licenses/LICENSE-2.0",
+      "            # see discussion here: https://github.com/mandiant/capa/pull/2742#issuecomment-3674146335",
+      "            # see discussion here: https://github.com/mandiant/capa/pull/2742#issuecomment-3667086165"
+    ],
+    "ips": [],
+    "domains": [
+      "#     http://www.apache.org/licenses/LICENSE-2.0",
+      "            # see discussion here: https://github.com/mandiant/capa/pull/2742#issuecomment-3674146335",
+      "            # see discussion here: https://github.com/mandiant/capa/pull/2742#issuecomment-3667086165"
+    ],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.2469196319580078,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.0004985332489013672,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.004970073699951172,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.00029754638671875,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0002353191375732422,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.008902788162231445,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 22.400397777557373,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 1.5119175910949707,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.0002987384796142578,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.32846546173095703,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "skipped",
+      "duration": 0.0002601146697998047,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.00014019012451171875,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.0003845691680908203,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "skipped",
+      "duration": 0.00024271011352539062,
+      "findings": 0,
+      "note": "'binwalk' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.000141143798828125,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.00013828277587890625,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "skipped",
+      "duration": 0.00013875961303710938,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "skipped",
+      "duration": 0.0001621246337890625,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.2323007583618164,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.00014662742614746094,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.00017547607421875,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.0001354217529296875,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.00016117095947265625,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.011886358261108398,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.006313323974609375,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.00067138671875,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_test_idalib_features_c4ce5f4e\n{\n  meta:\n    description = \"Exact match for test_idalib_features.py\"\n    sha256 = \"c4ce5f4e14d6f1a1bb8abc571f2c1db72252d791454a985130dce2bc4244b682\"\n  condition:\n    hash.sha256(0, filesize) == \"c4ce5f4e14d6f1a1bb8abc571f2c1db72252d791454a985130dce2bc4244b682\"\n}\n",
+  "strings_count": 59,
+  "confidence_factors": {
+    "tool coverage": 47,
+    "corroboration": 33,
+    "signal strength": 20,
+    "false-positive outlook": 50
+  },
+  "sections": []
+}

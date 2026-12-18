@@ -1,0 +1,648 @@
+{
+  "raw_score": 0.3,
+  "normalized_score": 0.76,
+  "score_percentage": 7.6,
+  "score": 0.29,
+  "verdict": "CLEAN",
+  "verdict_reasons": [],
+  "detections": [
+    {
+      "type": "capa",
+      "source": "capa",
+      "summary": "1 capabilities (0 high-signal)",
+      "score": 0.3,
+      "capabilities": [
+        "encrypt data using memfrob from glibc"
+      ]
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "capa",
+      "raw": 0.3,
+      "cap": 5,
+      "counted": 0.3
+    }
+  ],
+  "context": {
+    "floss_strings": [],
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Linux ELF binary",
+    "execution_environment": "Standard",
+    "threat_landscape": "Low",
+    "target_profile": "General purpose"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [],
+    "evolution_patterns": [],
+    "false_positive_risk": "Medium"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [],
+    "evasion": [],
+    "network": [],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [],
+    "privilege_escalation": [],
+    "dynamic_resolution": [],
+    "file_enumeration": []
+  },
+  "threat_model": {
+    "tactics": {
+      "Defense Evasion": [
+        "capa"
+      ]
+    },
+    "techniques": [
+      {
+        "id": "T1027",
+        "name": "Obfuscated Files or Information",
+        "evidence": "capa: encrypt data using memfrob from glibc"
+      }
+    ],
+    "impact_assessment": "LOW",
+    "propagation_methods": [
+      "Unknown"
+    ]
+  },
+  "detection_recommendations": [],
+  "confidence_score": 37.8,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "Binwalk (embedded content): 'binwalk' not found in PATH",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "capa-source/tests/data/055da8e6ccfe5a9380231ea04b850e18.elf_",
+    "path": "capa-source/tests/data/055da8e6ccfe5a9380231ea04b850e18.elf_",
+    "size": 16784,
+    "modified": "2026-12-17T17:46:42",
+    "extension": ".elf_",
+    "detected_type": "elf",
+    "magic_bytes": "7f454c46020101000000000000000000",
+    "type": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=63b76af1a204d22195084b8a5a19ba115b3b372f, for GNU/Linux 3.2.0, not stripped",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : 055da8e6ccfe5a9380231ea04b850e18.elf_\nDirectory                       : /tmp/capa-source/tests/data\nFile Size                       : 17 kB\nFile Modification Date/Time     : 2026:12:17 17:46:42+03:30\nFile Access Date/Time           : 2026:12:17 19:24:07+03:30\nFile Inode Change Date/Time     : 2026:12:17 17:46:42+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : ELF shared library\nFile Type Extension             : so\nMIME Type                       : application/octet-stream\nCPU Architecture                : 64 bit\nCPU Byte Order                  : Little endian\nObject File Type                : Shared object file\nCPU Type                        : AMD x86-64\n",
+    "entropy_avg": 1.081,
+    "entropy_map": [
+      1.61,
+      1.61,
+      1.64,
+      2.77,
+      3.37,
+      1.98,
+      0.33,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      2.42,
+      5.09,
+      5.21,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      3.18,
+      2.39,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      0.97,
+      1.62,
+      1.75,
+      1.16,
+      1.25,
+      1.4,
+      1.52,
+      1.53,
+      1.79,
+      4.55,
+      4.72,
+      4.54,
+      2.24,
+      1.38,
+      1.49,
+      1.16,
+      1.15,
+      1.26,
+      1.11,
+      1.01
+    ]
+  },
+  "hashes": {
+    "md5": "055da8e6ccfe5a9380231ea04b850e18",
+    "sha1": "9ec1842ac03efdfaa2d4ad1cf583ce3701513580",
+    "sha256": "974cfecf7561cc6983e8c6f882f1c06b95e9134b0f38ec6373a5ad16b20aeaae",
+    "sha512": "1655cd6f4c69134e3050b0987f101feac08f98cabb4e09882993f4f64fc37c20f8fb152154d450589d18c1f3a7adf0ca4781611c999e07d59bb1873c94f7594c",
+    "ssdeep": "96:RuIpTeB+BW9DWMxpBiRQsRDto/08jGyZQw7RfuBKtBqviO+mTQp8:RDaww9ZxpBRssXGyZZQ8svijm",
+    "tlsh": "T17A720E0BE3E0CD3ECDEC537844AB462062A6E464A7B18323250566751E43BE42FBE9C5"
+  },
+  "iocs": {
+    "urls": [],
+    "ips": [],
+    "domains": [],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.24384260177612305,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.0006768703460693359,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.0049517154693603516,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0016486644744873047,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0004673004150390625,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.006718635559082031,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 22.47550082206726,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 2.424978256225586,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.0008573532104492188,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.3326551914215088,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "skipped",
+      "duration": 0.00016999244689941406,
+      "findings": 0,
+      "note": "not applicable to elf files",
+      "applicable": false
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "ok",
+      "duration": 0.017287492752075195,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.00038313865661621094,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "skipped",
+      "duration": 0.0002315044403076172,
+      "findings": 0,
+      "note": "'binwalk' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.00013566017150878906,
+      "findings": 0,
+      "note": "not applicable to elf files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.0001342296600341797,
+      "findings": 0,
+      "note": "not applicable to elf files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "ok",
+      "duration": 3.9894280433654785,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "ok",
+      "duration": 5.0551676750183105,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.2018659114837646,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.0001423358917236328,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.00013303756713867188,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.0001323223114013672,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.00015473365783691406,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.011972427368164062,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.00043773651123046875,
+      "findings": 0,
+      "note": "no URLs found in strings",
+      "applicable": false
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.00016355514526367188,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_055da8e6ccfe5a938023_974cfecf\n{\n  meta:\n    description = \"Exact match for 055da8e6ccfe5a9380231ea04b850e18.elf_\"\n    sha256 = \"974cfecf7561cc6983e8c6f882f1c06b95e9134b0f38ec6373a5ad16b20aeaae\"\n  condition:\n    hash.sha256(0, filesize) == \"974cfecf7561cc6983e8c6f882f1c06b95e9134b0f38ec6373a5ad16b20aeaae\"\n}\n",
+  "strings_count": 62,
+  "confidence_factors": {
+    "tool coverage": 58,
+    "corroboration": 33,
+    "signal strength": 10,
+    "false-positive outlook": 50
+  },
+  "sections": [
+    {
+      "name": "",
+      "vsize": 0,
+      "size": 0,
+      "entropy": 0.0,
+      "flags": ""
+    },
+    {
+      "name": ".interp",
+      "vsize": 0,
+      "size": 28,
+      "entropy": 3.94,
+      "flags": ""
+    },
+    {
+      "name": ".note.gnu.property",
+      "vsize": 0,
+      "size": 32,
+      "entropy": 1.87,
+      "flags": ""
+    },
+    {
+      "name": ".note.gnu.build-id",
+      "vsize": 0,
+      "size": 36,
+      "entropy": 4.19,
+      "flags": ""
+    },
+    {
+      "name": ".note.ABI-tag",
+      "vsize": 0,
+      "size": 32,
+      "entropy": 1.56,
+      "flags": ""
+    },
+    {
+      "name": ".gnu.hash",
+      "vsize": 0,
+      "size": 36,
+      "entropy": 1.72,
+      "flags": ""
+    },
+    {
+      "name": ".dynsym",
+      "vsize": 0,
+      "size": 216,
+      "entropy": 0.62,
+      "flags": ""
+    },
+    {
+      "name": ".dynstr",
+      "vsize": 0,
+      "size": 145,
+      "entropy": 4.55,
+      "flags": ""
+    },
+    {
+      "name": ".gnu.version",
+      "vsize": 0,
+      "size": 18,
+      "entropy": 0.85,
+      "flags": ""
+    },
+    {
+      "name": ".gnu.version_r",
+      "vsize": 0,
+      "size": 32,
+      "entropy": 1.79,
+      "flags": ""
+    },
+    {
+      "name": ".rela.dyn",
+      "vsize": 0,
+      "size": 192,
+      "entropy": 1.37,
+      "flags": ""
+    },
+    {
+      "name": ".rela.plt",
+      "vsize": 0,
+      "size": 72,
+      "entropy": 1.12,
+      "flags": ""
+    },
+    {
+      "name": ".init",
+      "vsize": 0,
+      "size": 27,
+      "entropy": 4.24,
+      "flags": ""
+    },
+    {
+      "name": ".plt",
+      "vsize": 0,
+      "size": 64,
+      "entropy": 3.76,
+      "flags": ""
+    },
+    {
+      "name": ".plt.got",
+      "vsize": 0,
+      "size": 16,
+      "entropy": 3.38,
+      "flags": ""
+    },
+    {
+      "name": ".plt.sec",
+      "vsize": 0,
+      "size": 48,
+      "entropy": 3.47,
+      "flags": ""
+    },
+    {
+      "name": ".text",
+      "vsize": 0,
+      "size": 453,
+      "entropy": 5.52,
+      "flags": ""
+    },
+    {
+      "name": ".fini",
+      "vsize": 0,
+      "size": 13,
+      "entropy": 3.24,
+      "flags": ""
+    },
+    {
+      "name": ".rodata",
+      "vsize": 0,
+      "size": 4,
+      "entropy": 1.5,
+      "flags": ""
+    },
+    {
+      "name": ".eh_frame_hdr",
+      "vsize": 0,
+      "size": 68,
+      "entropy": 3.2,
+      "flags": ""
+    },
+    {
+      "name": ".eh_frame",
+      "vsize": 0,
+      "size": 264,
+      "entropy": 4.17,
+      "flags": ""
+    },
+    {
+      "name": ".init_array",
+      "vsize": 0,
+      "size": 8,
+      "entropy": 1.06,
+      "flags": ""
+    },
+    {
+      "name": ".fini_array",
+      "vsize": 0,
+      "size": 8,
+      "entropy": 1.06,
+      "flags": ""
+    },
+    {
+      "name": ".dynamic",
+      "vsize": 0,
+      "size": 496,
+      "entropy": 1.45,
+      "flags": ""
+    },
+    {
+      "name": ".got",
+      "vsize": 0,
+      "size": 88,
+      "entropy": 0.66,
+      "flags": ""
+    },
+    {
+      "name": ".data",
+      "vsize": 0,
+      "size": 16,
+      "entropy": 0.67,
+      "flags": ""
+    },
+    {
+      "name": ".bss",
+      "vsize": 0,
+      "size": 8,
+      "entropy": 2.75,
+      "flags": ""
+    },
+    {
+      "name": ".comment",
+      "vsize": 0,
+      "size": 42,
+      "entropy": 4.2,
+      "flags": ""
+    },
+    {
+      "name": ".symtab",
+      "vsize": 0,
+      "size": 1608,
+      "entropy": 1.64,
+      "flags": ""
+    },
+    {
+      "name": ".strtab",
+      "vsize": 0,
+      "size": 555,
+      "entropy": 4.85,
+      "flags": ""
+    },
+    {
+      "name": ".shstrtab",
+      "vsize": 0,
+      "size": 282,
+      "entropy": 4.27,
+      "flags": ""
+    }
+  ]
+}

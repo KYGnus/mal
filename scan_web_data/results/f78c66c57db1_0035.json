@@ -1,0 +1,444 @@
+{
+  "raw_score": 0.53,
+  "normalized_score": 1.24,
+  "score_percentage": 12.4,
+  "score": 0.46,
+  "verdict": "CLEAN",
+  "verdict_reasons": [],
+  "detections": [
+    {
+      "type": "suspicious_strings",
+      "source": "strings",
+      "summary": "5 suspicious strings across 2 categories",
+      "score": 0.53,
+      "count": 5,
+      "counts": {
+        "urls": 3,
+        "domains": 2
+      },
+      "details": {
+        "urls": [
+          "#     http://www.apache.org/licenses/LICENSE-2.0",
+          "# https://www.revsys.com/tidbits/pytest-fixtures-are-magic/",
+          "# https://lobste.rs/s/j8xgym/pytest_fixtures_are_magic"
+        ],
+        "domains": [
+          "#     http://www.apache.org/licenses/LICENSE-2.0",
+          "# https://www.revsys.com/tidbits/pytest-fixtures-are-magic/"
+        ]
+      }
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "suspicious_strings",
+      "raw": 0.53,
+      "cap": 3.5,
+      "counted": 0.53
+    }
+  ],
+  "context": {
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Unknown type | contains URLs (possible downloader)",
+    "execution_environment": "Standard",
+    "threat_landscape": "Low",
+    "target_profile": "General purpose"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [],
+    "evolution_patterns": [],
+    "false_positive_risk": "Medium"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [],
+    "evasion": [],
+    "network": [],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [],
+    "privilege_escalation": [],
+    "dynamic_resolution": [],
+    "file_enumeration": []
+  },
+  "threat_model": {
+    "tactics": {},
+    "techniques": [],
+    "impact_assessment": "LOW",
+    "propagation_methods": [
+      "Unknown"
+    ]
+  },
+  "detection_recommendations": [
+    {
+      "type": "network",
+      "rule": "Block/alert on: #     http://www.apache.org/licenses/LICENSE-2.0, # https://www.revsys.com/tidbits/pytest-fixtures-are-magic/, # https://lobste.rs/s/j8xgym/pytest_fixtures_are_magic",
+      "priority": "Medium"
+    }
+  ],
+  "confidence_score": 37.0,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "Binwalk (embedded content): 'binwalk' not found in PATH",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None",
+    "AI Malicious-URL Classifier (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "capa-source/tests/conftest.py",
+    "path": "capa-source/tests/conftest.py",
+    "size": 928,
+    "modified": "2026-12-17T17:41:33",
+    "extension": ".py",
+    "detected_type": "unknown",
+    "magic_bytes": "2320436f707972696768742032303233",
+    "type": "Python script, ASCII text executable",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : conftest.py\nDirectory                       : /tmp/capa-source/tests\nFile Size                       : 928 bytes\nFile Modification Date/Time     : 2026:12:17 17:41:33+03:30\nFile Access Date/Time           : 2026:12:17 17:46:50+03:30\nFile Inode Change Date/Time     : 2026:12:17 17:41:33+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : TXT\nFile Type Extension             : txt\nMIME Type                       : text/plain\nMIME Encoding                   : us-ascii\nNewlines                        : Unix LF\nLine Count                      : 23\nWord Count                      : 142\n",
+    "entropy_avg": 3.312,
+    "entropy_map": [
+      3.64,
+      3.37,
+      3.19,
+      3.32,
+      3.19,
+      3.64,
+      3.64,
+      3.11,
+      3.01,
+      3.64,
+      3.46,
+      3.32,
+      3.24,
+      3.19,
+      3.01,
+      3.64,
+      3.64,
+      3.24,
+      3.51,
+      3.01,
+      3.01,
+      3.77,
+      3.19,
+      3.06,
+      3.06,
+      2.97,
+      3.51,
+      3.14,
+      3.19,
+      3.51,
+      3.06,
+      3.24,
+      3.46,
+      3.37,
+      3.19,
+      3.32,
+      3.32,
+      3.32,
+      3.46,
+      3.32,
+      3.06,
+      3.32,
+      3.06,
+      3.32,
+      3.32,
+      3.14,
+      3.51,
+      3.19,
+      3.46,
+      3.51,
+      3.32,
+      2.97,
+      3.32,
+      3.64,
+      3.27,
+      3.51,
+      3.37,
+      3.51,
+      3.24,
+      3.64,
+      2.82,
+      3.39
+    ]
+  },
+  "hashes": {
+    "md5": "f260503988e9d4587c32bf654a1e6366",
+    "sha1": "9d4c43d49697288e6f80254c5e1ad1e129d3a22d",
+    "sha256": "0986535995f79c6f44e11ce4f81ecf0a344933d58ae4a9424c0c6ba2a0120e91",
+    "sha512": "80ca1b9b9662b5efb1742ee94ed2294006bab6701ab4289a8a2c359ef4cd49ec0b0223b8a1222826f9642b04757808089da5398292bed52d95add3449ab76ea3",
+    "ssdeep": "24:Q9Q4I2QtOU0E+MHQk1vpslNgRiySr4EF3CWX1uZ:cQ4Ax0OH31hy6iyhqCy+",
+    "tlsh": "T1B811D07F754AF6B31FC0C2973A0E91DFE70FD159564E4394284E8484132962D40EC5B1"
+  },
+  "iocs": {
+    "urls": [
+      "#     http://www.apache.org/licenses/LICENSE-2.0",
+      "# https://www.revsys.com/tidbits/pytest-fixtures-are-magic/",
+      "# https://lobste.rs/s/j8xgym/pytest_fixtures_are_magic"
+    ],
+    "ips": [],
+    "domains": [
+      "#     http://www.apache.org/licenses/LICENSE-2.0",
+      "# https://www.revsys.com/tidbits/pytest-fixtures-are-magic/"
+    ],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.24340558052062988,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.0013234615325927734,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.008136749267578125,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0004482269287109375,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0002205371856689453,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.003098011016845703,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 22.291954040527344,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 1.3755989074707031,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.0002961158752441406,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.3193984031677246,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "skipped",
+      "duration": 0.000274658203125,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.00017714500427246094,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.00040602684020996094,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "skipped",
+      "duration": 0.00027108192443847656,
+      "findings": 0,
+      "note": "'binwalk' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.000156402587890625,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.00015425682067871094,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "skipped",
+      "duration": 0.00015401840209960938,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "skipped",
+      "duration": 0.00015306472778320312,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.2397823333740234,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.0001609325408935547,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.0001513957977294922,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.00015115737915039062,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.00017571449279785156,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.011496305465698242,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.006916999816894531,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.00016546249389648438,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_conftest_09865359\n{\n  meta:\n    description = \"Exact match for conftest.py\"\n    sha256 = \"0986535995f79c6f44e11ce4f81ecf0a344933d58ae4a9424c0c6ba2a0120e91\"\n  condition:\n    hash.sha256(0, filesize) == \"0986535995f79c6f44e11ce4f81ecf0a344933d58ae4a9424c0c6ba2a0120e91\"\n}\n",
+  "strings_count": 17,
+  "confidence_factors": {
+    "tool coverage": 47,
+    "corroboration": 33,
+    "signal strength": 18,
+    "false-positive outlook": 50
+  },
+  "sections": []
+}

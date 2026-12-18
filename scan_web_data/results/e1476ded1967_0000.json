@@ -1,0 +1,468 @@
+{
+  "raw_score": 1.0,
+  "normalized_score": 2.02,
+  "score_percentage": 20.2,
+  "score": 0.83,
+  "verdict": "CLEAN",
+  "verdict_reasons": [],
+  "detections": [
+    {
+      "type": "suspicious_strings",
+      "source": "strings",
+      "summary": "16 suspicious strings across 2 categories",
+      "score": 1.0,
+      "count": 16,
+      "counts": {
+        "domains": 8,
+        "urls": 8
+      },
+      "details": {
+        "domains": [
+          "<strong>eXtremeSHOK.com</strong>. It automates the retrieval, validation,",
+          "<a href=\"https://github.com/extremeshok/clamav-unofficial-sigs\" target=\"_blank\" rel=\"noopener\">GitHub ",
+          "<pre><code>wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/clamav-unofficial-sigs.sh \\",
+          "<pre><code>wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/config/master.conf \\",
+          "wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/config/user.conf \\",
+          "Your output shows the mirror <code class=\"inline-code\">sssigs.n-s.io</code>",
+          "  Upstream software maintained by eXtremeSHOK.com.<br><br>",
+          "  <a href=\"https://github.com/extremeshok/clamav-unofficial-sigs\" target=\"_blank\" rel=\"noopener\">Upstream GitHub</a>"
+        ],
+        "urls": [
+          "<a href=\"https://github.com/extremeshok/clamav-unofficial-sigs\" target=\"_blank\" rel=\"noopener\">GitHub ",
+          "<pre><code>wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/clamav-unofficial-sigs.sh \\",
+          "<pre><code>wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/config/master.conf \\",
+          "wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/config/user.conf \\",
+          "<code>https://urlhaus.abuse.ch/downloads</code> and skipped the",
+          "https://urlhaus.abuse.ch/downloads</code></pre>",
+          "  <a href=\"https://kygnus.de/\" target=\"_blank\" rel=\"noopener\">kygnus.de</a>",
+          "  <a href=\"https://github.com/extremeshok/clamav-unofficial-sigs\" target=\"_blank\" rel=\"noopener\">Upstream GitHub</a>"
+        ]
+      }
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "suspicious_strings",
+      "raw": 1.0,
+      "cap": 3.5,
+      "counted": 1.0
+    }
+  ],
+  "context": {
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Unknown type | contains URLs (possible downloader)",
+    "execution_environment": "Standard",
+    "threat_landscape": "Low",
+    "target_profile": "General purpose"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [],
+    "evolution_patterns": [],
+    "false_positive_risk": "Medium"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [],
+    "evasion": [],
+    "network": [],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [],
+    "privilege_escalation": [],
+    "dynamic_resolution": [],
+    "file_enumeration": []
+  },
+  "threat_model": {
+    "tactics": {},
+    "techniques": [],
+    "impact_assessment": "LOW",
+    "propagation_methods": [
+      "Unknown"
+    ]
+  },
+  "detection_recommendations": [
+    {
+      "type": "network",
+      "rule": "Block/alert on: <a href=\"https://github.com/extremeshok/clamav-unofficial-sigs\" target=\"_blank\" rel=\"noopener\">GitHub , <pre><code>wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/clamav-unofficial-sigs.sh \\, <pre><code>wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/config/master.conf \\",
+      "priority": "Medium"
+    }
+  ],
+  "confidence_score": 40.9,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "Binwalk (embedded content): 'binwalk' not found in PATH",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None",
+    "AI Malicious-URL Classifier (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "ClamAV_Unofficial_Signatures_Updater.html",
+    "path": "ClamAV_Unofficial_Signatures_Updater.html",
+    "size": 27139,
+    "modified": "2026-11-23T12:19:25",
+    "extension": ".html",
+    "detected_type": "unknown",
+    "magic_bytes": "0a3c21444f43545950452068746d6c3e",
+    "type": "HTML document, Unicode text, UTF-8 text",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : ClamAV_Unofficial_Signatures_Updater.html\nDirectory                       : /home/koosha/Documents\nFile Size                       : 27 kB\nFile Modification Date/Time     : 2026:11:23 12:19:25+03:30\nFile Access Date/Time           : 2026:11:22 05:36:01+03:30\nFile Inode Change Date/Time     : 2026:11:23 12:19:25+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : HTML\nFile Type Extension             : html\nMIME Type                       : text/html\nViewport                        : width=device-width, initial-scale=1.0\nTheme Color                     : #101114\nTitle                           : KYGnus | ClamAV Unofficial Signatures Updater\n",
+    "entropy_avg": 4.813,
+    "entropy_map": [
+      5.23,
+      5.11,
+      4.98,
+      5.0,
+      4.98,
+      5.17,
+      5.03,
+      4.98,
+      4.92,
+      5.04,
+      5.02,
+      5.12,
+      4.86,
+      4.99,
+      5.02,
+      4.71,
+      4.83,
+      4.67,
+      4.61,
+      4.85,
+      4.58,
+      4.84,
+      4.57,
+      4.72,
+      4.69,
+      4.61,
+      4.95,
+      4.94,
+      4.85,
+      4.72,
+      4.61,
+      4.74,
+      4.84,
+      4.73,
+      4.44,
+      4.71,
+      4.56,
+      4.65,
+      4.8,
+      4.73,
+      5.0,
+      4.77,
+      4.62,
+      4.75,
+      4.81,
+      5.01,
+      4.76,
+      4.98,
+      4.71,
+      4.8,
+      4.84,
+      4.72,
+      4.71,
+      4.68,
+      4.5,
+      4.58,
+      4.65,
+      4.64,
+      4.64,
+      5.02,
+      5.03,
+      4.72,
+      4.88,
+      4.81
+    ]
+  },
+  "hashes": {
+    "md5": "f1a47a83ed4b58642ca4e92ebd8680aa",
+    "sha1": "e6b6fb33b4c4e018903763a237350e86165d85f5",
+    "sha256": "b572b5fcc37659970c30026901dd595535e7e5af572322d26c9549a54135e51b",
+    "sha512": "b17e442bc797d510f1dc82423fa1d4a5f7d402b887be141b4f010b86d3031e0777f0afea62714e626df7d88d8b1a955f60347cdc13b478e53e0e46952be90ecf",
+    "ssdeep": "768:WWBp/7HbgPEmTdO+1Z7AXlpAQ1BC0pCqp+qX9:WO17bmEmTdO+1FAXlpAQ1BC0pCqp9",
+    "tlsh": "T139C20CF256AC6733192342D7E605657C77A8E06492168114FDFEC36CAEC0CA25B273DB"
+  },
+  "iocs": {
+    "urls": [
+      "<a href=\"https://github.com/extremeshok/clamav-unofficial-sigs\" target=\"_blank\" rel=\"noopener\">GitHub ",
+      "<pre><code>wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/clamav-unofficial-sigs.sh \\",
+      "<pre><code>wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/config/master.conf \\",
+      "wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/config/user.conf \\",
+      "<code>https://urlhaus.abuse.ch/downloads</code> and skipped the",
+      "https://urlhaus.abuse.ch/downloads</code></pre>",
+      "  <a href=\"https://kygnus.de/\" target=\"_blank\" rel=\"noopener\">kygnus.de</a>",
+      "  <a href=\"https://github.com/extremeshok/clamav-unofficial-sigs\" target=\"_blank\" rel=\"noopener\">Upstream GitHub</a>"
+    ],
+    "ips": [],
+    "domains": [
+      "<strong>eXtremeSHOK.com</strong>. It automates the retrieval, validation,",
+      "<a href=\"https://github.com/extremeshok/clamav-unofficial-sigs\" target=\"_blank\" rel=\"noopener\">GitHub ",
+      "<pre><code>wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/clamav-unofficial-sigs.sh \\",
+      "<pre><code>wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/config/master.conf \\",
+      "wget https://raw.githubusercontent.com/extremeshok/clamav-unofficial-sigs/master/config/user.conf \\",
+      "Your output shows the mirror <code class=\"inline-code\">sssigs.n-s.io</code>",
+      "  Upstream software maintained by eXtremeSHOK.com.<br><br>",
+      "  <a href=\"https://github.com/extremeshok/clamav-unofficial-sigs\" target=\"_blank\" rel=\"noopener\">Upstream GitHub</a>"
+    ],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.4520447254180908,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.0027968883514404297,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.030797481536865234,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.014526128768920898,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.004930019378662109,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.08823251724243164,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 22.636808156967163,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 1.067551612854004,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.00031304359436035156,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.35094547271728516,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "skipped",
+      "duration": 0.00023102760314941406,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.00017142295837402344,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.0010559558868408203,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "skipped",
+      "duration": 0.0006036758422851562,
+      "findings": 0,
+      "note": "'binwalk' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.00030159950256347656,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.0001914501190185547,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "skipped",
+      "duration": 0.00017213821411132812,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "skipped",
+      "duration": 0.0004382133483886719,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.1998651027679443,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.00017523765563964844,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.00016760826110839844,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.0001671314239501953,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.00019240379333496094,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.9989831447601318,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.007009267807006836,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.0006043910980224609,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_ClamAV_Unofficial_Si_b572b5fc\n{\n  meta:\n    description = \"Exact match for ClamAV_Unofficial_Signatures_Updater.html\"\n    sha256 = \"b572b5fcc37659970c30026901dd595535e7e5af572322d26c9549a54135e51b\"\n  condition:\n    hash.sha256(0, filesize) == \"b572b5fcc37659970c30026901dd595535e7e5af572322d26c9549a54135e51b\"\n}\n",
+  "strings_count": 602,
+  "confidence_factors": {
+    "tool coverage": 47,
+    "corroboration": 33,
+    "signal strength": 33,
+    "false-positive outlook": 50
+  },
+  "sections": []
+}

@@ -1,0 +1,7 @@
+clamav
+maldet
+binwalk
+capa
+floss
+pepper
+oletools

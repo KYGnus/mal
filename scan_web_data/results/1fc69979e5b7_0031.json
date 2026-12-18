@@ -1,0 +1,451 @@
+{
+  "raw_score": 0.73,
+  "normalized_score": 1.6,
+  "score_percentage": 16.0,
+  "score": 0.64,
+  "verdict": "CLEAN",
+  "verdict_reasons": [],
+  "detections": [
+    {
+      "type": "suspicious_strings",
+      "source": "strings",
+      "summary": "8 suspicious strings across 2 categories",
+      "score": 0.73,
+      "count": 8,
+      "counts": {
+        "urls": 7,
+        "domains": 1
+      },
+      "details": {
+        "urls": [
+          "                href=\"https://kygnus.github.io/\"",
+          "                        https://kygnus.de/DEB/",
+          "                        https://kygnus.de/RPM/",
+          "                        <pre><code>curl -fsSL https://kygnus.de/DEB/kygnus-repo.asc \\",
+          "                        <pre><code>echo 'deb [signed-by=/usr/share/keyrings/kygnus-archive-keyring.gpg] https://kygnus.de/DEB stable main' \\",
+          "baseurl=https://kygnus.de/RPM/",
+          "    https://kygnus.de/RPM/ \\"
+        ],
+        "domains": [
+          "                href=\"https://kygnus.github.io/\""
+        ]
+      }
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "suspicious_strings",
+      "raw": 0.73,
+      "cap": 3.5,
+      "counted": 0.73
+    }
+  ],
+  "context": {
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Unknown type | contains URLs (possible downloader)",
+    "execution_environment": "Standard",
+    "threat_landscape": "Low",
+    "target_profile": "General purpose"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [],
+    "evolution_patterns": [],
+    "false_positive_risk": "Medium"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [],
+    "evasion": [],
+    "network": [],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [],
+    "privilege_escalation": [],
+    "dynamic_resolution": [],
+    "file_enumeration": []
+  },
+  "threat_model": {
+    "tactics": {},
+    "techniques": [],
+    "impact_assessment": "LOW",
+    "propagation_methods": [
+      "Unknown"
+    ]
+  },
+  "detection_recommendations": [
+    {
+      "type": "network",
+      "rule": "Block/alert on:                 href=\"https://kygnus.github.io/\",                         https://kygnus.de/DEB/,                         https://kygnus.de/RPM/",
+      "priority": "Medium"
+    }
+  ],
+  "confidence_score": 40.2,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None",
+    "AI Malicious-URL Classifier (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "kygnus.de/index.html",
+    "path": "kygnus.de/index.html",
+    "size": 27927,
+    "modified": "2026-11-25T05:43:29",
+    "extension": ".html",
+    "detected_type": "unknown",
+    "magic_bytes": "3c21444f43545950452068746d6c3e0a",
+    "type": "HTML document, Unicode text, UTF-8 text",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : index.html\nDirectory                       : /home/koosha/Documents/kygnus.de\nFile Size                       : 28 kB\nFile Modification Date/Time     : 2026:11:25 05:43:29+03:30\nFile Access Date/Time           : 2026:11:25 05:43:29+03:30\nFile Inode Change Date/Time     : 2026:11:25 05:43:29+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : HTML\nFile Type Extension             : html\nMIME Type                       : text/html\nViewport                        : width=device-width, initial-scale=1.0\nTitle                           : KYGnus Package Repository\nDescription                     : Official KYGnus package repositories for Debian, Ubuntu, Fedora, Rocky Linux, and openSUSE.\nRobots                          : index, follow\n",
+    "entropy_avg": 3.588,
+    "entropy_map": [
+      4.75,
+      3.7,
+      3.19,
+      3.39,
+      3.87,
+      3.58,
+      3.56,
+      3.85,
+      3.89,
+      3.68,
+      3.94,
+      3.72,
+      3.63,
+      3.82,
+      3.68,
+      3.8,
+      3.74,
+      3.9,
+      3.61,
+      3.67,
+      3.65,
+      3.84,
+      3.99,
+      3.68,
+      3.56,
+      3.86,
+      3.63,
+      3.27,
+      3.16,
+      3.99,
+      3.87,
+      3.84,
+      3.66,
+      3.74,
+      3.23,
+      2.99,
+      3.35,
+      3.62,
+      3.31,
+      3.83,
+      3.73,
+      3.93,
+      4.04,
+      3.33,
+      3.75,
+      3.58,
+      4.25,
+      3.38,
+      3.65,
+      3.53,
+      3.5,
+      3.27,
+      3.82,
+      3.35,
+      2.54,
+      2.46,
+      2.28,
+      2.49,
+      3.21,
+      3.59,
+      3.46,
+      3.59,
+      4.23,
+      3.63
+    ]
+  },
+  "hashes": {
+    "md5": "1923f4f45478c376e24e7a6b62f32f97",
+    "sha1": "64f89faac192f92f490ef56758d3e5fcca49689c",
+    "sha256": "f5a218e2f8a0038537b77028bb6d5474def1c1e83855965f33cf42934ea46f46",
+    "sha512": "502912c05e4f5929706e93804b921ee0119d62a2921c78944513f228b19941e3c85270c44e0dbb5b6ecf269e207797a7f33ab34a560228b0c1b56e7448daac5a",
+    "ssdeep": "192:ucao//2tHb2rxvWyVO3uUcVcy9O322rfLqVPXHf4juruyJJCU+FXIyMicU0eRSN1:baCtfcbty+d1wEbr+K8ma0o26P",
+    "tlsh": "T147C2206666F325B23813A6A53BE75F473B94A403C54AC9283EED13D88FC6DE1895330D"
+  },
+  "iocs": {
+    "urls": [
+      "                href=\"https://kygnus.github.io/\"",
+      "                        https://kygnus.de/DEB/",
+      "                        https://kygnus.de/RPM/",
+      "                        <pre><code>curl -fsSL https://kygnus.de/DEB/kygnus-repo.asc \\",
+      "                        <pre><code>echo 'deb [signed-by=/usr/share/keyrings/kygnus-archive-keyring.gpg] https://kygnus.de/DEB stable main' \\",
+      "baseurl=https://kygnus.de/RPM/",
+      "    https://kygnus.de/RPM/ \\"
+    ],
+    "ips": [],
+    "domains": [
+      "                href=\"https://kygnus.github.io/\""
+    ],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.25977158546447754,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.000885009765625,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.005945682525634766,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0012657642364501953,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0014252662658691406,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.038106441497802734,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 22.490206718444824,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 1.091651201248169,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.00031566619873046875,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.335176944732666,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "skipped",
+      "duration": 0.0002384185791015625,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.00017523765563964844,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.0004208087921142578,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "ok",
+      "duration": 0.8062577247619629,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.00016450881958007812,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.00015616416931152344,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "skipped",
+      "duration": 0.00015401840209960938,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "skipped",
+      "duration": 0.00015401840209960938,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.2374119758605957,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.000164031982421875,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.0001552104949951172,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.00019812583923339844,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.00018644332885742188,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.008600711822509766,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.00652003288269043,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.0002009868621826172,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_index_f5a218e2\n{\n  meta:\n    description = \"Exact match for index.html\"\n    sha256 = \"f5a218e2f8a0038537b77028bb6d5474def1c1e83855965f33cf42934ea46f46\"\n  condition:\n    hash.sha256(0, filesize) == \"f5a218e2f8a0038537b77028bb6d5474def1c1e83855965f33cf42934ea46f46\"\n}\n",
+  "strings_count": 526,
+  "confidence_factors": {
+    "tool coverage": 53,
+    "corroboration": 33,
+    "signal strength": 24,
+    "false-positive outlook": 50
+  },
+  "sections": []
+}

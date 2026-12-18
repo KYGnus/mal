@@ -1,0 +1,711 @@
+{
+  "raw_score": 17.2,
+  "normalized_score": 8.45,
+  "score_percentage": 84.5,
+  "score": 7.56,
+  "verdict": "MALICIOUS",
+  "verdict_reasons": [
+    "score 8.45 \u2265 7"
+  ],
+  "detections": [
+    {
+      "type": "antivirus",
+      "source": "clamav",
+      "summary": "ClamAV: Win.Trojan.Hupigon-10307",
+      "score": 3.0,
+      "signature": "Win.Trojan.Hupigon-10307",
+      "engine": "clamav"
+    },
+    {
+      "type": "yara",
+      "source": "yara",
+      "summary": "suspicious_packer_section - The packer/protector section names/keywords",
+      "score": 2.0,
+      "rule": "suspicious_packer_section",
+      "description": "The packer/protector section names/keywords",
+      "tags": [
+        "packer",
+        "PE"
+      ]
+    },
+    {
+      "type": "packing",
+      "source": "pe",
+      "summary": "Known packer section '.nsp0'",
+      "score": 2.5,
+      "section": ".nsp0"
+    },
+    {
+      "type": "pe_anomaly",
+      "source": "pe",
+      "summary": "Section '.nsp0' is writable AND executable",
+      "score": 1.5
+    },
+    {
+      "type": "pe_anomaly",
+      "source": "pe",
+      "summary": "Section '.nsp0' has no raw data but large virtual size (unpacking stub)",
+      "score": 1.0
+    },
+    {
+      "type": "packing",
+      "source": "pe",
+      "summary": "Known packer section '.nsp1'",
+      "score": 2.5,
+      "section": ".nsp1"
+    },
+    {
+      "type": "pe_anomaly",
+      "source": "pe",
+      "summary": "Section '.nsp1' is writable AND executable",
+      "score": 1.5
+    },
+    {
+      "type": "pe_anomaly",
+      "source": "pe",
+      "summary": "Section '.nsp2' is writable AND executable",
+      "score": 1.5
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "dynamic resolution: 2 API(s) - KERNEL32.DLL!LoadLibraryA, KERNEL32.DLL!GetProcAddress",
+      "score": 0.4,
+      "category": "dynamic_resolution",
+      "functions": [
+        "KERNEL32.DLL!LoadLibraryA",
+        "KERNEL32.DLL!GetProcAddress"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "execution: 1 API(s) - SHELL32.DLL!ShellExecuteA",
+      "score": 0.8,
+      "category": "execution",
+      "functions": [
+        "SHELL32.DLL!ShellExecuteA"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "persistence: 1 API(s) - ADVAPI32.DLL!StartServiceA",
+      "score": 1.0,
+      "category": "persistence",
+      "functions": [
+        "ADVAPI32.DLL!StartServiceA"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "network: 1 API(s) - URLMON.DLL!URLDownloadToFileA",
+      "score": 0.4,
+      "category": "network",
+      "functions": [
+        "URLMON.DLL!URLDownloadToFileA"
+      ]
+    },
+    {
+      "type": "capa",
+      "source": "capa",
+      "summary": "3 capabilities (1 high-signal)",
+      "score": 1.6,
+      "capabilities": [
+        "decompress data using aPLib",
+        "packed with nspack",
+        "(internal) packer file limitation"
+      ]
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "packing",
+      "raw": 5.0,
+      "cap": 4,
+      "counted": 4
+    },
+    {
+      "type": "pe_anomaly",
+      "raw": 5.5,
+      "cap": 4,
+      "counted": 4
+    },
+    {
+      "type": "antivirus",
+      "raw": 3.0,
+      "cap": 12,
+      "counted": 3.0
+    },
+    {
+      "type": "suspicious_import",
+      "raw": 2.6,
+      "cap": 6,
+      "counted": 2.6
+    },
+    {
+      "type": "yara",
+      "raw": 2.0,
+      "cap": 6,
+      "counted": 2.0
+    },
+    {
+      "type": "capa",
+      "raw": 1.6,
+      "cap": 5,
+      "counted": 1.6
+    }
+  ],
+  "context": {
+    "pe_analysis": {
+      "entry_point": "0xc851c",
+      "image_base": "0x400000",
+      "subsystem": 2,
+      "machine": "0x14c",
+      "is_dll": false,
+      "sections": [
+        {
+          "name": ".nsp0",
+          "virtual_address": "0x1000",
+          "vsize": 811008,
+          "size": 0,
+          "entropy": 0.0,
+          "flags": "RWX"
+        },
+        {
+          "name": ".nsp1",
+          "virtual_address": "0xc7000",
+          "vsize": 270336,
+          "size": 266586,
+          "entropy": 7.98,
+          "flags": "RWX"
+        },
+        {
+          "name": ".nsp2",
+          "virtual_address": "0x109000",
+          "vsize": 1378,
+          "size": 0,
+          "entropy": 0.0,
+          "flags": "RWX"
+        }
+      ],
+      "suspicious_imports": [
+        {
+          "dll": "KERNEL32.DLL",
+          "function": "LoadLibraryA",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "KERNEL32.DLL",
+          "function": "GetProcAddress",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "SHELL32.DLL",
+          "function": "ShellExecuteA",
+          "category": "execution"
+        },
+        {
+          "dll": "ADVAPI32.DLL",
+          "function": "StartServiceA",
+          "category": "persistence"
+        },
+        {
+          "dll": "URLMON.DLL",
+          "function": "URLDownloadToFileA",
+          "category": "network"
+        }
+      ],
+      "compile_time": "1992-06-19T22:22:17+00:00",
+      "signed": false,
+      "version_info": {},
+      "overlay_size": 145,
+      "import_count": 26
+    },
+    "floss_strings": [],
+    "pepper_findings": [
+      "Suspicious:              [\u2713]",
+      "Suspicious:              [\u2713]",
+      "Suspicious:              [\u2713]",
+      "[-] Suspicious section (entropy) ratio: 3/3",
+      "[-] Suspicious section (name) ratio: 3/3"
+    ],
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Windows PE executable",
+    "execution_environment": "persistence | network communication | packed/obfuscated",
+    "threat_landscape": "Critical",
+    "target_profile": "System-level | Network communication"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [
+      "4 independent tools flagged the file - increased confidence"
+    ],
+    "evolution_patterns": [
+      "Uses packing/protection (evasion)"
+    ],
+    "false_positive_risk": "Very Low"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [
+      "ADVAPI32.DLL!StartServiceA"
+    ],
+    "evasion": [],
+    "network": [
+      "URLMON.DLL!URLDownloadToFileA"
+    ],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [
+      "SHELL32.DLL!ShellExecuteA"
+    ],
+    "privilege_escalation": [],
+    "dynamic_resolution": [
+      "KERNEL32.DLL!LoadLibraryA",
+      "KERNEL32.DLL!GetProcAddress"
+    ],
+    "file_enumeration": []
+  },
+  "threat_model": {
+    "tactics": {
+      "Defense Evasion": [
+        "capa",
+        "dynamic resolution"
+      ],
+      "Execution": [
+        "execution"
+      ],
+      "Persistence": [
+        "persistence"
+      ],
+      "Command and Control": [
+        "network"
+      ]
+    },
+    "techniques": [
+      {
+        "id": "T1106",
+        "name": "Native API",
+        "evidence": "ShellExecuteA"
+      },
+      {
+        "id": "T1105",
+        "name": "Ingress Tool Transfer",
+        "evidence": "URLDownloadToFileA"
+      },
+      {
+        "id": "T1027.002",
+        "name": "Obfuscated Files or Information",
+        "evidence": "capa: packed with nspack"
+      }
+    ],
+    "impact_assessment": "HIGH (code obfuscation, persistence, network comms)",
+    "propagation_methods": [
+      "Unknown"
+    ]
+  },
+  "detection_recommendations": [
+    {
+      "type": "yara",
+      "rule": "Write a YARA rule on packed-section names/entropy (see generated rule)",
+      "priority": "High"
+    },
+    {
+      "type": "endpoint",
+      "rule": "Monitor Run keys, new services and scheduled tasks (Sysmon EID 12/13, 4698)",
+      "priority": "Medium"
+    },
+    {
+      "type": "hunting",
+      "rule": "Hunt on imphash fd98b8ca4f909fd95e1f6c1cd4a6b873 across your fleet",
+      "priority": "Low"
+    }
+  ],
+  "confidence_score": 89.5,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "File appears packed - static analysis may miss hidden behaviour",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "Binwalk (embedded content): 'binwalk' not found in PATH",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "capa-source/tests/data/02179f3ba93663074740b5c0d283bae2.exe_",
+    "path": "capa-source/tests/data/02179f3ba93663074740b5c0d283bae2.exe_",
+    "size": 267755,
+    "modified": "2026-12-17T17:46:42",
+    "extension": ".exe_",
+    "detected_type": "pe",
+    "magic_bytes": "4d5a50000200000004000f00ffff0000",
+    "type": "PE32 executable for MS Windows 4.00 (GUI), Intel i386, 3 sections",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : 02179f3ba93663074740b5c0d283bae2.exe_\nDirectory                       : /tmp/capa-source/tests/data\nFile Size                       : 268 kB\nFile Modification Date/Time     : 2026:12:17 17:46:42+03:30\nFile Access Date/Time           : 2026:12:17 19:07:02+03:30\nFile Inode Change Date/Time     : 2026:12:17 17:46:42+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : Win32 EXE\nFile Type Extension             : exe\nMIME Type                       : application/octet-stream\nMachine Type                    : Intel 386 or later, and compatibles\nTime Stamp                      : 1992:06:20 02:52:17+04:30\nImage File Characteristics      : No relocs, Executable, No line numbers, No symbols, Bytes reversed lo, 32-bit, Bytes reversed hi\nPE Type                         : PE32\nLinker Version                  : 2.25\nCode Size                       : 0\nInitialized Data Size           : 270336\nUninitialized Data Size         : 811008\nEntry Point                     : 0xc851c\nOS Version                      : 4.0\nImage Version                   : 0.0\nSubsystem Version               : 4.0\nSubsystem                       : Windows GUI\n",
+    "entropy_avg": 7.844,
+    "entropy_map": [
+      2.79,
+      5.98,
+      7.94,
+      7.95,
+      7.95,
+      7.96,
+      7.96,
+      7.96,
+      7.95,
+      7.95,
+      7.95,
+      7.95,
+      7.96,
+      7.96,
+      7.96,
+      7.96,
+      7.96,
+      7.95,
+      7.96,
+      7.95,
+      7.96,
+      7.96,
+      7.96,
+      7.96,
+      7.95,
+      7.96,
+      7.95,
+      7.95,
+      7.96,
+      7.96,
+      7.95,
+      7.95,
+      7.96,
+      7.96,
+      7.95,
+      7.96,
+      7.95,
+      7.96,
+      7.96,
+      7.96,
+      7.96,
+      7.95,
+      7.96,
+      7.95,
+      7.95,
+      7.96,
+      7.95,
+      7.95,
+      7.95,
+      7.96,
+      7.96,
+      7.96,
+      7.96,
+      7.95,
+      7.95,
+      7.95,
+      7.95,
+      7.96,
+      7.95,
+      7.95,
+      7.96,
+      7.95,
+      7.95,
+      7.95
+    ]
+  },
+  "hashes": {
+    "md5": "02179f3ba93663074740b5c0d283bae2",
+    "sha1": "083fcd1ea4976fd9739dbc738a2f41faee0e0256",
+    "sha256": "39fb2b683dacbaceb78995cd4cedff87ae1514e8aa3678de5deec7ccec187680",
+    "sha512": "4a4d54363edb14a13d0cd9caef8219ba3dfb3ee40b247d8ccc41c5d0d385bd71226cffdeca057ed5e61b64e08572660f43d9bb94ff729aea2a0a9e2d16e4805d",
+    "ssdeep": "6144:1J4KYvxupv2mlkmJhJP7JC9AnruTag4lsFItEnYFupq4gIa:P4K+xusn9ArCag9FItEnmupq4gIa",
+    "tlsh": "T1F34423B7321D5F00E44C74FBFADD2733B6E7C9F3158AA3461A612488BE759801DA1167",
+    "imphash": "fd98b8ca4f909fd95e1f6c1cd4a6b873"
+  },
+  "iocs": {
+    "urls": [],
+    "ips": [],
+    "domains": [],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.363788366317749,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.009974241256713867,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.015855073928833008,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.018290996551513672,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.010116100311279297,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.05132889747619629,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 23.49926781654358,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 3.1951332092285156,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.0002734661102294922,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.3682270050048828,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "ok",
+      "duration": 0.13291263580322266,
+      "findings": 10,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.00016117095947265625,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.00036835670471191406,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "skipped",
+      "duration": 0.0002446174621582031,
+      "findings": 0,
+      "note": "'binwalk' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.00013947486877441406,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.00013899803161621094,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "ok",
+      "duration": 34.81445050239563,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "ok",
+      "duration": 43.12629842758179,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.2975850105285645,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.0001456737518310547,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.00013685226440429688,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.00013637542724609375,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.00015926361083984375,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.007911443710327148,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.0001556873321533203,
+      "findings": 0,
+      "note": "no URLs found in strings",
+      "applicable": false
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.0001506805419921875,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_02179f3ba93663074740_39fb2b68\n{\n  meta:\n    description = \"Exact match for 02179f3ba93663074740b5c0d283bae2.exe_\"\n    sha256 = \"39fb2b683dacbaceb78995cd4cedff87ae1514e8aa3678de5deec7ccec187680\"\n  condition:\n    hash.sha256(0, filesize) == \"39fb2b683dacbaceb78995cd4cedff87ae1514e8aa3678de5deec7ccec187680\"\n}\n",
+  "strings_count": 482,
+  "confidence_factors": {
+    "tool coverage": 58,
+    "corroboration": 100,
+    "signal strength": 100,
+    "false-positive outlook": 100
+  },
+  "sections": [
+    {
+      "name": ".nsp0",
+      "virtual_address": "0x1000",
+      "vsize": 811008,
+      "size": 0,
+      "entropy": 0.0,
+      "flags": "RWX"
+    },
+    {
+      "name": ".nsp1",
+      "virtual_address": "0xc7000",
+      "vsize": 270336,
+      "size": 266586,
+      "entropy": 7.98,
+      "flags": "RWX"
+    },
+    {
+      "name": ".nsp2",
+      "virtual_address": "0x109000",
+      "vsize": 1378,
+      "size": 0,
+      "entropy": 0.0,
+      "flags": "RWX"
+    }
+  ]
+}

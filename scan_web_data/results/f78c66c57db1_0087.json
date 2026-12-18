@@ -1,0 +1,574 @@
+{
+  "raw_score": 4.27,
+  "normalized_score": 4.84,
+  "score_percentage": 48.4,
+  "score": 3.89,
+  "verdict": "SUSPICIOUS",
+  "verdict_reasons": [
+    "score 4.84 \u2265 4"
+  ],
+  "detections": [
+    {
+      "type": "suspicious_strings",
+      "source": "strings",
+      "summary": "3 suspicious strings across 2 categories",
+      "score": 0.27,
+      "count": 3,
+      "counts": {
+        "domains": 2,
+        "urls": 1
+      },
+      "details": {
+        "domains": [
+          "System.Net",
+          "System.IO"
+        ],
+        "urls": [
+          "http://localhost:8000/"
+        ]
+      }
+    },
+    {
+      "type": "capa",
+      "source": "capa",
+      "summary": "11 capabilities (1 high-signal)",
+      "score": 4.0,
+      "capabilities": [
+        "unmanaged call",
+        "load .NET assembly",
+        "read data from Internet",
+        "receive data",
+        "manipulate console buffer",
+        "invoke .NET assembly method",
+        "access .NET resource",
+        "start HTTP server",
+        "compiled to the .NET platform",
+        "(internal) .NET file limitation",
+        "reference anti-VM strings targeting VirtualBox"
+      ]
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "capa",
+      "raw": 4.0,
+      "cap": 5,
+      "counted": 4.0
+    },
+    {
+      "type": "suspicious_strings",
+      "raw": 0.27,
+      "cap": 3.5,
+      "counted": 0.27
+    }
+  ],
+  "context": {
+    "pe_analysis": {
+      "entry_point": "0x5b2e",
+      "image_base": "0x400000",
+      "subsystem": 2,
+      "machine": "0x14c",
+      "is_dll": false,
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_address": "0x2000",
+          "vsize": 15156,
+          "size": 15360,
+          "entropy": 5.68,
+          "flags": "R-X"
+        },
+        {
+          "name": ".rsrc",
+          "virtual_address": "0x6000",
+          "vsize": 16852,
+          "size": 16896,
+          "entropy": 4.72,
+          "flags": "R--"
+        },
+        {
+          "name": ".reloc",
+          "virtual_address": "0xc000",
+          "vsize": 12,
+          "size": 512,
+          "entropy": 0.08,
+          "flags": "R--"
+        }
+      ],
+      "suspicious_imports": [],
+      "compile_time": "2022-07-05T17:10:27+00:00",
+      "signed": false,
+      "version_info": {
+        "CompanyName": "Oracle Corporation",
+        "ProductName": "Java Platform SE 8 U333",
+        "FileDescription": "Setup Launcher",
+        "OriginalFilename": "ZmFSA.exe",
+        "FileVersion": "8.0.3330.2"
+      },
+      "import_count": 1
+    },
+    "floss_strings": [],
+    "pepper_findings": [
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "[-] Suspicious section (entropy) ratio: 0/3",
+      "[-] Suspicious section (name) ratio: 0/3",
+      "mscoree.dll",
+      "[*] Number of suspicious API calls: 0"
+    ],
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Windows PE executable | contains URLs (possible downloader)",
+    "execution_environment": "Standard",
+    "threat_landscape": "High",
+    "target_profile": "General purpose"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [],
+    "evolution_patterns": [],
+    "false_positive_risk": "Very Low"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [],
+    "evasion": [],
+    "network": [],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [],
+    "privilege_escalation": [],
+    "dynamic_resolution": [],
+    "file_enumeration": []
+  },
+  "threat_model": {
+    "tactics": {
+      "Defense Evasion": [
+        "capa"
+      ]
+    },
+    "techniques": [
+      {
+        "id": "T1620",
+        "name": "Reflective Code Loading",
+        "evidence": "capa: load .NET assembly"
+      },
+      {
+        "id": "T1620",
+        "name": "Reflective Code Loading",
+        "evidence": "capa: invoke .NET assembly method"
+      },
+      {
+        "id": "T1497.001",
+        "name": "Virtualization/Sandbox Evasion",
+        "evidence": "capa: reference anti-VM strings targeting VirtualBox"
+      }
+    ],
+    "impact_assessment": "LOW",
+    "propagation_methods": [
+      "Unknown"
+    ]
+  },
+  "detection_recommendations": [
+    {
+      "type": "network",
+      "rule": "Block/alert on: http://localhost:8000/",
+      "priority": "Medium"
+    },
+    {
+      "type": "hunting",
+      "rule": "Hunt on imphash f34d5f2d4577ed6d9ceec516c1f5a744 across your fleet",
+      "priority": "Low"
+    }
+  ],
+  "confidence_score": 80.4,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "Binwalk (embedded content): 'binwalk' not found in PATH",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None",
+    "AI Malicious-URL Classifier (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "capa-source/tests/data/039a6336d0802a2255669e6867a5679c7eb83313dbc61fb1c7232147379bd304.exe_",
+    "path": "capa-source/tests/data/039a6336d0802a2255669e6867a5679c7eb83313dbc61fb1c7232147379bd304.exe_",
+    "size": 33280,
+    "modified": "2026-12-17T17:46:42",
+    "extension": ".exe_",
+    "detected_type": "pe",
+    "magic_bytes": "4d5a90000300000004000000ffff0000",
+    "type": "PE32 executable for MS Windows 4.00 (GUI), Intel i386 Mono/.Net assembly, 3 sections",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : 039a6336d0802a2255669e6867a5679c7eb83313dbc61fb1c7232147379bd304.exe_\nDirectory                       : /tmp/capa-source/tests/data\nFile Size                       : 33 kB\nFile Modification Date/Time     : 2026:12:17 17:46:42+03:30\nFile Access Date/Time           : 2026:12:17 19:14:23+03:30\nFile Inode Change Date/Time     : 2026:12:17 17:46:42+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : Win32 EXE\nFile Type Extension             : exe\nMIME Type                       : application/octet-stream\nMachine Type                    : Intel 386 or later, and compatibles\nTime Stamp                      : 2022:07:05 21:40:27+04:30\nImage File Characteristics      : Executable, 32-bit\nPE Type                         : PE32\nLinker Version                  : 11.0\nCode Size                       : 15360\nInitialized Data Size           : 17408\nUninitialized Data Size         : 0\nEntry Point                     : 0x5b2e\nOS Version                      : 4.0\nImage Version                   : 0.0\nSubsystem Version               : 4.0\nSubsystem                       : Windows GUI\nFile Version Number             : 8.0.3330.2\nProduct Version Number          : 8.0.3330.2\nFile Flags Mask                 : 0x003f\nFile Flags                      : (none)\nFile OS                         : Win32\nObject File Type                : Executable application\nFile Subtype                    : 0\nLanguage Code                   : Neutral\nCharacter Set                   : Unicode\nComments                        : Java Platform SE binary\nCompany Name                    : Oracle Corporation\nFile Description                : Setup Launcher\nFile Version                    : 8.0.3330.2\nInternal Name                   : ZmFSA.exe\nLegal Copyright                 : Copyright \u00a9 2022\nOriginal File Name              : ZmFSA.exe\nProduct Name                    : Java Platform SE 8 U333\nProduct Version                 : 8.0.3330.2\nAssembly Version                : 8.0.3330.2\n",
+    "entropy_avg": 4.034,
+    "entropy_map": [
+      2.56,
+      4.05,
+      4.01,
+      3.66,
+      4.2,
+      4.71,
+      4.63,
+      4.48,
+      4.48,
+      4.19,
+      4.61,
+      4.64,
+      3.97,
+      5.15,
+      4.93,
+      4.44,
+      5.15,
+      4.5,
+      4.73,
+      4.57,
+      5.13,
+      4.81,
+      4.81,
+      4.15,
+      2.92,
+      3.78,
+      3.44,
+      4.64,
+      5.41,
+      5.62,
+      1.35,
+      5.11,
+      5.29,
+      4.43,
+      5.02,
+      5.08,
+      4.22,
+      4.27,
+      4.39,
+      3.8,
+      3.07,
+      3.33,
+      4.32,
+      4.64,
+      4.34,
+      4.45,
+      4.17,
+      2.77,
+      3.15,
+      3.08,
+      4.28,
+      3.88,
+      3.97,
+      3.57,
+      4.33,
+      2.79,
+      2.94,
+      2.8,
+      2.74,
+      2.09,
+      3.32,
+      3.43,
+      5.13,
+      0.23
+    ]
+  },
+  "hashes": {
+    "md5": "fb489e3db7b4f1f302dcfa9a9e698ff8",
+    "sha1": "d21246efdf854617517521a538e84a56da2571b3",
+    "sha256": "039a6336d0802a2255669e6867a5679c7eb83313dbc61fb1c7232147379bd304",
+    "sha512": "3b3f388220bc121fa31ba25b5b7e4bbf9b4ffc1c1c940de46fc0dd85dcee3eb2d08f10bfec890885d274e6c2d652144d6b897afea0c72b152a4d64ff3abdde06",
+    "ssdeep": "384:Msi1VU6YyZdpXlAkcGECNu0nwjalxkDZlh2PsU4fmEYCxab4DjUr:Di8BynvncGfuFmliIPsT5LfO",
+    "tlsh": "T1C5E2310D2758C1E2C95E8E36151E06BB53272C1FD2EFA469258EFA0A4B37A70047FF52",
+    "imphash": "f34d5f2d4577ed6d9ceec516c1f5a744"
+  },
+  "iocs": {
+    "urls": [
+      "http://localhost:8000/"
+    ],
+    "ips": [],
+    "domains": [
+      "System.Net",
+      "System.IO"
+    ],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.371518611907959,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.005400419235229492,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.007851600646972656,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.001493215560913086,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0007102489471435547,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.017124652862548828,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 24.02081799507141,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 2.8555984497070312,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.00029540061950683594,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.39421629905700684,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "ok",
+      "duration": 0.09430241584777832,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.00017976760864257812,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.00035381317138671875,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "skipped",
+      "duration": 0.00023055076599121094,
+      "findings": 0,
+      "note": "'binwalk' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.0004761219024658203,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.00041103363037109375,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "ok",
+      "duration": 1.5522303581237793,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "ok",
+      "duration": 1.37540864944458,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.2045879364013672,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.00015592575073242188,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.00013947486877441406,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.00014162063598632812,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.00017714500427246094,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.0075931549072265625,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.006060361862182617,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.0001575946807861328,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_039a6336d0802a225566_039a6336\n{\n  meta:\n    description = \"Exact match for 039a6336d0802a2255669e6867a5679c7eb83313dbc61fb1c7232147379bd304.exe_\"\n    sha256 = \"039a6336d0802a2255669e6867a5679c7eb83313dbc61fb1c7232147379bd304\"\n  condition:\n    hash.sha256(0, filesize) == \"039a6336d0802a2255669e6867a5679c7eb83313dbc61fb1c7232147379bd304\"\n}\n",
+  "strings_count": 305,
+  "confidence_factors": {
+    "tool coverage": 55,
+    "corroboration": 67,
+    "signal strength": 100,
+    "false-positive outlook": 100
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "virtual_address": "0x2000",
+      "vsize": 15156,
+      "size": 15360,
+      "entropy": 5.68,
+      "flags": "R-X"
+    },
+    {
+      "name": ".rsrc",
+      "virtual_address": "0x6000",
+      "vsize": 16852,
+      "size": 16896,
+      "entropy": 4.72,
+      "flags": "R--"
+    },
+    {
+      "name": ".reloc",
+      "virtual_address": "0xc000",
+      "vsize": 12,
+      "size": 512,
+      "entropy": 0.08,
+      "flags": "R--"
+    }
+  ]
+}

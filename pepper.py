@@ -12,7 +12,7 @@ def main():
     argv.get()
     banner.get()
     filename = sys.argv[1]
-    csv = open(filename+"-output.csv", 'w')
+    csv = open(filename+"-KYGnusAVoutput.csv", 'w')
     csv.write("id,susp_entrop_ratio,susp_name_ratio,susp_code_size,imphash,n_exports,n_antidbg,n_antivm,n_susp_api,"
               "has_gs, "
               "has_cfg,has_dep,has_aslr,has_seh,has_tls,susp_dbg_ts,n_url,n_ip,has_manifest,has_version,"

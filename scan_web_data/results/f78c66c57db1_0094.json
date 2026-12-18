@@ -1,0 +1,732 @@
+{
+  "raw_score": 3.8,
+  "normalized_score": 4.57,
+  "score_percentage": 45.7,
+  "score": 3.18,
+  "verdict": "SUSPICIOUS",
+  "verdict_reasons": [
+    "score 4.57 \u2265 4"
+  ],
+  "detections": [
+    {
+      "type": "suspicious_strings",
+      "source": "strings",
+      "summary": "2 suspicious strings across 3 categories",
+      "score": 0.2,
+      "count": 2,
+      "counts": {
+        "file_paths": 2,
+        "urls": 1,
+        "domains": 1
+      },
+      "details": {
+        "file_paths": [
+          ":$:,:4:<:D:L:T:\\:d:l:t:|:",
+          "$:,:4:<:D:L:T:\\:d:l:t:|:"
+        ],
+        "urls": [
+          "https://officewestunionbank.com/api/v1/modules/domains/dns"
+        ],
+        "domains": [
+          "https://officewestunionbank.com/api/v1/modules/domains/dns"
+        ]
+      }
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "evasion: 2 API(s) - KERNEL32.dll!IsDebuggerPresent, KERNEL32.dll!OutputDebugStringW",
+      "score": 2.0,
+      "category": "evasion",
+      "functions": [
+        "KERNEL32.dll!IsDebuggerPresent",
+        "KERNEL32.dll!OutputDebugStringW"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "dynamic resolution: 2 API(s) - KERNEL32.dll!GetProcAddress, KERNEL32.dll!LoadLibraryExW",
+      "score": 0.4,
+      "category": "dynamic_resolution",
+      "functions": [
+        "KERNEL32.dll!GetProcAddress",
+        "KERNEL32.dll!LoadLibraryExW"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "file enumeration: 2 API(s) - KERNEL32.dll!FindFirstFileExW, KERNEL32.dll!FindNextFileW",
+      "score": 0.4,
+      "category": "file_enumeration",
+      "functions": [
+        "KERNEL32.dll!FindFirstFileExW",
+        "KERNEL32.dll!FindNextFileW"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "network: 2 API(s) - WINHTTP.dll!WinHttpConnect, WINHTTP.dll!WinHttpOpen",
+      "score": 0.8,
+      "category": "network",
+      "functions": [
+        "WINHTTP.dll!WinHttpConnect",
+        "WINHTTP.dll!WinHttpOpen"
+      ]
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "suspicious_import",
+      "raw": 3.6,
+      "cap": 6,
+      "counted": 3.6
+    },
+    {
+      "type": "suspicious_strings",
+      "raw": 0.2,
+      "cap": 3.5,
+      "counted": 0.2
+    }
+  ],
+  "context": {
+    "pe_analysis": {
+      "entry_point": "0x21cb",
+      "image_base": "0x400000",
+      "subsystem": 3,
+      "machine": "0x14c",
+      "is_dll": false,
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_address": "0x1000",
+          "vsize": 390682,
+          "size": 391168,
+          "entropy": 5.81,
+          "flags": "R-X"
+        },
+        {
+          "name": ".rdata",
+          "virtual_address": "0x61000",
+          "vsize": 46600,
+          "size": 47104,
+          "entropy": 3.85,
+          "flags": "R--"
+        },
+        {
+          "name": ".data",
+          "virtual_address": "0x6d000",
+          "vsize": 9944,
+          "size": 4096,
+          "entropy": 2.25,
+          "flags": "RW-"
+        },
+        {
+          "name": ".idata",
+          "virtual_address": "0x70000",
+          "vsize": 4219,
+          "size": 4608,
+          "entropy": 4.3,
+          "flags": "R--"
+        },
+        {
+          "name": ".msvcjmc",
+          "virtual_address": "0x72000",
+          "vsize": 362,
+          "size": 512,
+          "entropy": 0.67,
+          "flags": "RW-"
+        },
+        {
+          "name": ".00cfg",
+          "virtual_address": "0x73000",
+          "vsize": 265,
+          "size": 512,
+          "entropy": 0.11,
+          "flags": "R--"
+        },
+        {
+          "name": ".rsrc",
+          "virtual_address": "0x74000",
+          "vsize": 1084,
+          "size": 1536,
+          "entropy": 2.14,
+          "flags": "R--"
+        },
+        {
+          "name": ".reloc",
+          "virtual_address": "0x75000",
+          "vsize": 11367,
+          "size": 11776,
+          "entropy": 6.08,
+          "flags": "R--"
+        }
+      ],
+      "suspicious_imports": [
+        {
+          "dll": "KERNEL32.dll",
+          "function": "IsDebuggerPresent",
+          "category": "evasion"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "GetProcAddress",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "LoadLibraryExW",
+          "category": "dynamic_resolution"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "OutputDebugStringW",
+          "category": "evasion"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "FindFirstFileExW",
+          "category": "file_enumeration"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "FindNextFileW",
+          "category": "file_enumeration"
+        },
+        {
+          "dll": "WINHTTP.dll",
+          "function": "WinHttpConnect",
+          "category": "network"
+        },
+        {
+          "dll": "WINHTTP.dll",
+          "function": "WinHttpOpen",
+          "category": "network"
+        }
+      ],
+      "compile_time": "2020-10-01T23:30:52+00:00",
+      "signed": false,
+      "version_info": {},
+      "import_count": 109
+    },
+    "pepper_findings": [
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [\u2713]",
+      "Suspicious:              [\u2713]",
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "[-] Suspicious section (entropy) ratio: 2/8",
+      "[-] Suspicious section (name) ratio: 2/8"
+    ],
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Windows PE executable | contains URLs (possible downloader)",
+    "execution_environment": "evasion / anti-debug | network communication",
+    "threat_landscape": "Low",
+    "target_profile": "Network communication"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [],
+    "evolution_patterns": [
+      "Anti-debugging APIs"
+    ],
+    "false_positive_risk": "Very Low"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [],
+    "evasion": [
+      "KERNEL32.dll!IsDebuggerPresent",
+      "KERNEL32.dll!OutputDebugStringW"
+    ],
+    "network": [
+      "WINHTTP.dll!WinHttpConnect",
+      "WINHTTP.dll!WinHttpOpen"
+    ],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [],
+    "privilege_escalation": [],
+    "dynamic_resolution": [
+      "KERNEL32.dll!GetProcAddress",
+      "KERNEL32.dll!LoadLibraryExW"
+    ],
+    "file_enumeration": [
+      "KERNEL32.dll!FindFirstFileExW",
+      "KERNEL32.dll!FindNextFileW"
+    ]
+  },
+  "threat_model": {
+    "tactics": {
+      "Defense Evasion": [
+        "dynamic resolution",
+        "evasion"
+      ],
+      "Discovery": [
+        "file enumeration"
+      ],
+      "Command and Control": [
+        "network"
+      ]
+    },
+    "techniques": [
+      {
+        "id": "T1622",
+        "name": "Debugger Evasion",
+        "evidence": "IsDebuggerPresent"
+      }
+    ],
+    "impact_assessment": "MODERATE (network comms)",
+    "propagation_methods": [
+      "Network downloader / C2"
+    ]
+  },
+  "detection_recommendations": [
+    {
+      "type": "network",
+      "rule": "Block/alert on: https://officewestunionbank.com/api/v1/modules/domains/dns",
+      "priority": "Medium"
+    },
+    {
+      "type": "hunting",
+      "rule": "Hunt on imphash f17333e18f3da462d0b21b1bfbac3c62 across your fleet",
+      "priority": "Low"
+    }
+  ],
+  "confidence_score": 69.6,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "Binwalk (embedded content): 'binwalk' not found in PATH",
+    "CAPA Capability Analysis: timed out after 300s",
+    "FLOSS Obfuscated Strings: timed out after 300s",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None",
+    "AI Malicious-URL Classifier (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "capa-source/tests/data/0731679c5f99e8ee65d8b29a3cabfc6b.exe_",
+    "path": "capa-source/tests/data/0731679c5f99e8ee65d8b29a3cabfc6b.exe_",
+    "size": 462336,
+    "modified": "2026-12-17T17:46:42",
+    "extension": ".exe_",
+    "detected_type": "pe",
+    "magic_bytes": "4d5a90000300000004000000ffff0000",
+    "type": "PE32 executable for MS Windows 6.00 (console), Intel i386, 8 sections",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : 0731679c5f99e8ee65d8b29a3cabfc6b.exe_\nDirectory                       : /tmp/capa-source/tests/data\nFile Size                       : 462 kB\nFile Modification Date/Time     : 2026:12:17 17:46:42+03:30\nFile Access Date/Time           : 2026:12:17 19:32:42+03:30\nFile Inode Change Date/Time     : 2026:12:17 17:46:42+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : Win32 EXE\nFile Type Extension             : exe\nMIME Type                       : application/octet-stream\nMachine Type                    : Intel 386 or later, and compatibles\nTime Stamp                      : 2020:10:02 03:00:52+03:30\nImage File Characteristics      : Executable, 32-bit\nPE Type                         : PE32\nLinker Version                  : 14.26\nCode Size                       : 391168\nInitialized Data Size           : 76288\nUninitialized Data Size         : 0\nEntry Point                     : 0x21cb\nOS Version                      : 6.0\nImage Version                   : 0.0\nSubsystem Version               : 6.0\nSubsystem                       : Windows command line\n",
+    "entropy_avg": 5.159,
+    "entropy_map": [
+      5.26,
+      5.27,
+      -0.0,
+      2.78,
+      5.9,
+      6.03,
+      5.81,
+      5.76,
+      6.01,
+      5.98,
+      5.62,
+      5.79,
+      5.84,
+      5.87,
+      5.86,
+      6.01,
+      5.87,
+      5.73,
+      5.79,
+      5.63,
+      5.21,
+      5.61,
+      5.65,
+      5.96,
+      5.74,
+      5.74,
+      5.96,
+      5.93,
+      5.71,
+      5.78,
+      5.86,
+      5.91,
+      5.62,
+      5.82,
+      5.82,
+      5.98,
+      5.74,
+      5.87,
+      5.73,
+      5.64,
+      5.74,
+      5.8,
+      5.87,
+      6.1,
+      5.33,
+      5.5,
+      5.71,
+      5.95,
+      5.88,
+      5.92,
+      6.05,
+      4.85,
+      -0.0,
+      0.11,
+      2.1,
+      4.42,
+      3.88,
+      3.59,
+      3.99,
+      4.66,
+      1.94,
+      3.71,
+      5.49,
+      5.43
+    ]
+  },
+  "hashes": {
+    "md5": "0731679c5f99e8ee65d8b29a3cabfc6b",
+    "sha1": "0e1c4879af54333c6eeca90c97083f1ca0f4ee98",
+    "sha256": "38a41e8128ae3955d541c8a00a93de1cd10a01c58368c8254a35659f8627ba30",
+    "sha512": "806b67420f5b449a4470cb630bc09bee397d30d2f24ec055e37730f4368d441250295adca17e3ae1ebbe64fde6a49531d26231846edb75ab023ddec1d5ea0dd4",
+    "ssdeep": "6144:r8qW6UYXPqDKlLIG0O4AnpKdvgB7DkzOxpJfUuI+xAI:rqUPqDKlLIG0O4AnpsAXksfUuI+x7",
+    "tlsh": "T13FA45B6078E18272DDE221FD47ECB530055DA4F007249AC757D80BFADA246D1BF3A6AB",
+    "imphash": "f17333e18f3da462d0b21b1bfbac3c62"
+  },
+  "iocs": {
+    "urls": [
+      "https://officewestunionbank.com/api/v1/modules/domains/dns"
+    ],
+    "ips": [],
+    "domains": [
+      "https://officewestunionbank.com/api/v1/modules/domains/dns"
+    ],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.2804996967315674,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.00670313835144043,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.0055506229400634766,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.009626388549804688,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.007835149765014648,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.06565070152282715,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 31.272485494613647,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 4.242344617843628,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.00029468536376953125,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.44992780685424805,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "ok",
+      "duration": 0.25098419189453125,
+      "findings": 4,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.0002014636993408203,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.0003752708435058594,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "skipped",
+      "duration": 0.0002415180206298828,
+      "findings": 0,
+      "note": "'binwalk' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.00013780593872070312,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.00013566017150878906,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "timeout",
+      "duration": 300.23563599586487,
+      "findings": 0,
+      "note": "timed out after 300s",
+      "applicable": true
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "timeout",
+      "duration": 300.13352608680725,
+      "findings": 0,
+      "note": "timed out after 300s",
+      "applicable": true
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.4916467666625977,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.0001480579376220703,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.00013589859008789062,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.00013589859008789062,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.000263214111328125,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.023766279220581055,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.006757259368896484,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.00017189979553222656,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_0731679c5f99e8ee65d8_38a41e81\n{\n  meta:\n    description = \"Exact match for 0731679c5f99e8ee65d8b29a3cabfc6b.exe_\"\n    sha256 = \"38a41e8128ae3955d541c8a00a93de1cd10a01c58368c8254a35659f8627ba30\"\n  condition:\n    hash.sha256(0, filesize) == \"38a41e8128ae3955d541c8a00a93de1cd10a01c58368c8254a35659f8627ba30\"\n}\n",
+  "strings_count": 808,
+  "confidence_factors": {
+    "tool coverage": 45,
+    "corroboration": 67,
+    "signal strength": 67,
+    "false-positive outlook": 100
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "virtual_address": "0x1000",
+      "vsize": 390682,
+      "size": 391168,
+      "entropy": 5.81,
+      "flags": "R-X"
+    },
+    {
+      "name": ".rdata",
+      "virtual_address": "0x61000",
+      "vsize": 46600,
+      "size": 47104,
+      "entropy": 3.85,
+      "flags": "R--"
+    },
+    {
+      "name": ".data",
+      "virtual_address": "0x6d000",
+      "vsize": 9944,
+      "size": 4096,
+      "entropy": 2.25,
+      "flags": "RW-"
+    },
+    {
+      "name": ".idata",
+      "virtual_address": "0x70000",
+      "vsize": 4219,
+      "size": 4608,
+      "entropy": 4.3,
+      "flags": "R--"
+    },
+    {
+      "name": ".msvcjmc",
+      "virtual_address": "0x72000",
+      "vsize": 362,
+      "size": 512,
+      "entropy": 0.67,
+      "flags": "RW-"
+    },
+    {
+      "name": ".00cfg",
+      "virtual_address": "0x73000",
+      "vsize": 265,
+      "size": 512,
+      "entropy": 0.11,
+      "flags": "R--"
+    },
+    {
+      "name": ".rsrc",
+      "virtual_address": "0x74000",
+      "vsize": 1084,
+      "size": 1536,
+      "entropy": 2.14,
+      "flags": "R--"
+    },
+    {
+      "name": ".reloc",
+      "virtual_address": "0x75000",
+      "vsize": 11367,
+      "size": 11776,
+      "entropy": 6.08,
+      "flags": "R--"
+    }
+  ]
+}

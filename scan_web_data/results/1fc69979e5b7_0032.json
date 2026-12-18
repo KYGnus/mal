@@ -1,0 +1,397 @@
+{
+  "raw_score": 0.0,
+  "normalized_score": 0,
+  "score_percentage": 0.0,
+  "score": 0.0,
+  "verdict": "CLEAN",
+  "verdict_reasons": [],
+  "detections": [],
+  "score_breakdown": [],
+  "context": {
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Unknown type",
+    "execution_environment": "Standard",
+    "threat_landscape": "Low",
+    "target_profile": "General purpose"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [],
+    "evolution_patterns": [],
+    "false_positive_risk": "N/A (no detections)"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [],
+    "persistence": [],
+    "evasion": [],
+    "network": [],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [],
+    "privilege_escalation": [],
+    "dynamic_resolution": [],
+    "file_enumeration": []
+  },
+  "threat_model": {
+    "tactics": {},
+    "techniques": [],
+    "impact_assessment": "LOW",
+    "propagation_methods": [
+      "Unknown"
+    ]
+  },
+  "detection_recommendations": [],
+  "confidence_score": 54.0,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set"
+  ],
+  "file_info": {
+    "name": "kygnus.de/index.html-output.csv",
+    "path": "kygnus.de/index.html-output.csv",
+    "size": 317,
+    "modified": "2026-12-17T21:37:58",
+    "extension": ".csv",
+    "detected_type": "unknown",
+    "magic_bytes": "69642c737573705f656e74726f705f72",
+    "type": "ASCII text",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : index.html-output.csv\nDirectory                       : /home/koosha/Documents/kygnus.de\nFile Size                       : 317 bytes\nFile Modification Date/Time     : 2026:12:17 21:37:58+03:30\nFile Access Date/Time           : 2026:12:17 21:37:57+03:30\nFile Inode Change Date/Time     : 2026:12:17 21:37:58+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : CSV\nFile Type Extension             : csv\nMIME Type                       : text/csv\nMIME Encoding                   : us-ascii\nNewlines                        : Unix LF\nDelimiter                       : Comma\nQuoting                         : (none)\nColumn Count                    : 25\nRow Count                       : 2\n",
+    "entropy_avg": 2.208,
+    "entropy_map": [
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      1.92,
+      2.32,
+      2.32,
+      1.92,
+      2.32,
+      2.32,
+      2.32,
+      1.92,
+      2.32,
+      2.32,
+      1.92,
+      2.32,
+      1.92,
+      2.32,
+      1.92,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      1.52,
+      2.32,
+      1.92,
+      2.32,
+      1.92,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      1.92,
+      1.92,
+      2.32,
+      1.92,
+      2.32,
+      2.32,
+      2.32,
+      1.92,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      1.92,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      2.32,
+      1.0
+    ]
+  },
+  "hashes": {
+    "md5": "a30cfd30a8a08cebe95b0319957d4732",
+    "sha1": "b3e6abc6c9e034c039217b9353c932667d83c2b8",
+    "sha256": "b1d043c0901cd57cd9d700e4cacd77b5ba08399cff2c2ed8e0f2f013af7b884f",
+    "sha512": "814f9ae1692c49d52c0db58644793480e0c8349cc1c02a334049b089ba7a61712b92c82c8eda89477ee2f1bdf9f983b27e86e1cc59480558652ae7dea1c44e37",
+    "ssdeep": "6:AgJaRbFXIKq5EFgE9yYh4WJLV44D9DWOrQRT14MaM447lcL1ae:A45EiE9Th4ORZ1rQBzaMhcL1ae",
+    "tlsh": "T191E07D9307903F6743B17902A4ADC91CDD7E0000114EE304C5782DB317C526C87B7091"
+  },
+  "iocs": {
+    "urls": [],
+    "ips": [],
+    "domains": [],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.23621129989624023,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.0005087852478027344,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.011675596237182617,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0008931159973144531,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.010312080383300781,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.0009629726409912109,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 23.322407960891724,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 1.0238251686096191,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.0002987384796142578,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.335416316986084,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "skipped",
+      "duration": 0.0027277469635009766,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.00016069412231445312,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.0003781318664550781,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "ok",
+      "duration": 0.8084683418273926,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.0001964569091796875,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.00017118453979492188,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "skipped",
+      "duration": 0.00017118453979492188,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "skipped",
+      "duration": 0.00017118453979492188,
+      "findings": 0,
+      "note": "not applicable to unknown files",
+      "applicable": false
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.2213592529296875,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.0002334117889404297,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.00016164779663085938,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.0001595020294189453,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.000179290771484375,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.00018477439880371094,
+      "findings": 0,
+      "note": "not enough readable text for AI triage",
+      "applicable": false
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.00015974044799804688,
+      "findings": 0,
+      "note": "no URLs found in strings",
+      "applicable": false
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.00015807151794433594,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_index_html_output_b1d043c0\n{\n  meta:\n    description = \"Exact match for index.html-output.csv\"\n    sha256 = \"b1d043c0901cd57cd9d700e4cacd77b5ba08399cff2c2ed8e0f2f013af7b884f\"\n  condition:\n    hash.sha256(0, filesize) == \"b1d043c0901cd57cd9d700e4cacd77b5ba08399cff2c2ed8e0f2f013af7b884f\"\n}\n",
+  "strings_count": 2,
+  "confidence_factors": {
+    "tool coverage": 60
+  },
+  "sections": []
+}

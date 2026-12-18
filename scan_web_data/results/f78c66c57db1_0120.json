@@ -1,0 +1,749 @@
+{
+  "raw_score": 15.0,
+  "normalized_score": 8.07,
+  "score_percentage": 80.7,
+  "score": 6.75,
+  "verdict": "MALICIOUS",
+  "verdict_reasons": [
+    "score 8.07 \u2265 7"
+  ],
+  "detections": [
+    {
+      "type": "suspicious_strings",
+      "source": "strings",
+      "summary": "15 suspicious strings across 2 categories",
+      "score": 1.0,
+      "count": 15,
+      "counts": {
+        "urls": 9,
+        "domains": 6
+      },
+      "details": {
+        "urls": [
+          "http://www.usertrust.com1",
+          "1http://crl.usertrust.com/UTN-USERFirst-Object.crl05",
+          "http://ocsp.usertrust.com0",
+          "1http://crl.usertrust.com/UTN-USERFirst-Object.crl0t",
+          "1http://crt.usertrust.com/UTNAddTrustObject_CA.crt0%",
+          "https://secure.comodo.net/CPS0A",
+          "0http://crl.comodoca.com/COMODOCodeSigningCA2.crl0r",
+          "0http://crt.comodoca.com/COMODOCodeSigningCA2.crt0$",
+          "http://ocsp.comodoca.com0"
+        ],
+        "domains": [
+          "1http://crl.usertrust.com/UTN-USERFirst-Object.crl05",
+          "1http://crl.usertrust.com/UTN-USERFirst-Object.crl0t",
+          "1http://crt.usertrust.com/UTNAddTrustObject_CA.crt0%",
+          "https://secure.comodo.net/CPS0A",
+          "0http://crl.comodoca.com/COMODOCodeSigningCA2.crl0r",
+          "0http://crt.comodoca.com/COMODOCodeSigningCA2.crt0$"
+        ]
+      }
+    },
+    {
+      "type": "antivirus",
+      "source": "clamav",
+      "summary": "ClamAV: Win.Trojan.GetMyPass-1",
+      "score": 3.0,
+      "signature": "Win.Trojan.GetMyPass-1",
+      "engine": "clamav"
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "evasion: 1 API(s) - KERNEL32.dll!OutputDebugStringA",
+      "score": 1.0,
+      "category": "evasion",
+      "functions": [
+        "KERNEL32.dll!OutputDebugStringA"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "process injection: 2 API(s) - KERNEL32.dll!ReadProcessMemory, KERNEL32.dll!OpenProcess",
+      "score": 2.5,
+      "category": "process_injection",
+      "functions": [
+        "KERNEL32.dll!ReadProcessMemory",
+        "KERNEL32.dll!OpenProcess"
+      ]
+    },
+    {
+      "type": "suspicious_import",
+      "source": "pe",
+      "summary": "privilege escalation: 3 API(s) - ADVAPI32.dll!LookupPrivilegeValueW, ADVAPI32.dll!OpenProcessToken, ADVAPI32.dll!AdjustTokenPrivileges",
+      "score": 2.5,
+      "category": "privilege_escalation",
+      "functions": [
+        "ADVAPI32.dll!LookupPrivilegeValueW",
+        "ADVAPI32.dll!OpenProcessToken",
+        "ADVAPI32.dll!AdjustTokenPrivileges"
+      ]
+    },
+    {
+      "type": "capa",
+      "source": "capa",
+      "summary": "17 capabilities (1 high-signal)",
+      "score": 5.0,
+      "capabilities": [
+        "modify access privileges",
+        "create or open mutex on Windows",
+        "allocate or change RWX memory",
+        "acquire debug privileges",
+        "read .ini file",
+        "print debug messages",
+        "terminate process",
+        "encrypt data using RC4 PRGA",
+        "validate payment card number using luhn algorithm",
+        "get file size",
+        "read file on Windows",
+        "write file on Windows",
+        "move file",
+        "enumerate processes",
+        "parse credit card information",
+        "check mutex on Windows",
+        "check mutex and terminate process on Windows"
+      ]
+    }
+  ],
+  "score_breakdown": [
+    {
+      "type": "suspicious_import",
+      "raw": 6.0,
+      "cap": 6,
+      "counted": 6.0
+    },
+    {
+      "type": "capa",
+      "raw": 5.0,
+      "cap": 5,
+      "counted": 5.0
+    },
+    {
+      "type": "antivirus",
+      "raw": 3.0,
+      "cap": 12,
+      "counted": 3.0
+    },
+    {
+      "type": "suspicious_strings",
+      "raw": 1.0,
+      "cap": 3.5,
+      "counted": 1.0
+    }
+  ],
+  "context": {
+    "pe_analysis": {
+      "entry_point": "0x1200",
+      "image_base": "0x400000",
+      "subsystem": 2,
+      "machine": "0x14c",
+      "is_dll": false,
+      "sections": [
+        {
+          "name": ".text",
+          "virtual_address": "0x1000",
+          "vsize": 8063,
+          "size": 8192,
+          "entropy": 5.89,
+          "flags": "R-X"
+        },
+        {
+          "name": ".rdata",
+          "virtual_address": "0x3000",
+          "vsize": 1590,
+          "size": 2048,
+          "entropy": 3.93,
+          "flags": "R--"
+        },
+        {
+          "name": ".data",
+          "virtual_address": "0x4000",
+          "vsize": 1124,
+          "size": 512,
+          "entropy": 0.26,
+          "flags": "RW-"
+        },
+        {
+          "name": ".CRT",
+          "virtual_address": "0x5000",
+          "vsize": 4,
+          "size": 512,
+          "entropy": 0.06,
+          "flags": "R--"
+        }
+      ],
+      "suspicious_imports": [
+        {
+          "dll": "KERNEL32.dll",
+          "function": "OutputDebugStringA",
+          "category": "evasion"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "ReadProcessMemory",
+          "category": "process_injection"
+        },
+        {
+          "dll": "KERNEL32.dll",
+          "function": "OpenProcess",
+          "category": "process_injection"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "LookupPrivilegeValueW",
+          "category": "privilege_escalation"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "OpenProcessToken",
+          "category": "privilege_escalation"
+        },
+        {
+          "dll": "ADVAPI32.dll",
+          "function": "AdjustTokenPrivileges",
+          "category": "privilege_escalation"
+        }
+      ],
+      "compile_time": "2014-11-07T01:51:45+00:00",
+      "signed": true,
+      "version_info": {},
+      "overlay_size": 5088,
+      "import_count": 40
+    },
+    "floss_strings": [
+      "gfd.",
+      "FUCK"
+    ],
+    "pepper_findings": [
+      "Suspicious:              [X]",
+      "Suspicious:              [X]",
+      "Suspicious:              [\u2713]",
+      "Suspicious:              [X]",
+      "[-] Suspicious section (entropy) ratio: 1/4",
+      "[-] Suspicious section (name) ratio: 1/4"
+    ],
+    "behavioral": {
+      "platform": "linux",
+      "permissions": "0o100664",
+      "executable": false,
+      "setuid": false,
+      "setgid": false,
+      "world_writable": false,
+      "hidden": false
+    },
+    "file_origin": "Windows PE executable | contains URLs (possible downloader)",
+    "execution_environment": "process injection | evasion / anti-debug",
+    "threat_landscape": "Critical",
+    "target_profile": "System-level"
+  },
+  "comparative_analysis": {
+    "known_families": [],
+    "similar_indicators": [
+      "4 independent tools flagged the file - increased confidence"
+    ],
+    "evolution_patterns": [
+      "Anti-debugging APIs"
+    ],
+    "false_positive_risk": "Low"
+  },
+  "api_intent_breakdown": {
+    "process_injection": [
+      "KERNEL32.dll!ReadProcessMemory",
+      "KERNEL32.dll!OpenProcess"
+    ],
+    "persistence": [],
+    "evasion": [
+      "KERNEL32.dll!OutputDebugStringA"
+    ],
+    "network": [],
+    "crypto": [],
+    "keylogging": [],
+    "execution": [],
+    "privilege_escalation": [
+      "ADVAPI32.dll!LookupPrivilegeValueW",
+      "ADVAPI32.dll!OpenProcessToken",
+      "ADVAPI32.dll!AdjustTokenPrivileges"
+    ],
+    "dynamic_resolution": [],
+    "file_enumeration": []
+  },
+  "threat_model": {
+    "tactics": {
+      "Defense Evasion": [
+        "capa",
+        "evasion",
+        "process injection"
+      ],
+      "Privilege Escalation": [
+        "capa",
+        "privilege escalation",
+        "process injection"
+      ],
+      "Discovery": [
+        "capa"
+      ]
+    },
+    "techniques": [
+      {
+        "id": "T1134",
+        "name": "Access Token Manipulation",
+        "evidence": "AdjustTokenPrivileges"
+      },
+      {
+        "id": "T1134",
+        "name": "Access Token Manipulation",
+        "evidence": "capa: modify access privileges"
+      },
+      {
+        "id": "T1134",
+        "name": "Access Token Manipulation",
+        "evidence": "capa: acquire debug privileges"
+      },
+      {
+        "id": "T1027",
+        "name": "Obfuscated Files or Information",
+        "evidence": "capa: encrypt data using RC4 PRGA"
+      },
+      {
+        "id": "T1083",
+        "name": "File and Directory Discovery",
+        "evidence": "capa: get file size"
+      },
+      {
+        "id": "T1057",
+        "name": "Process Discovery",
+        "evidence": "capa: enumerate processes"
+      },
+      {
+        "id": "T1518",
+        "name": "Software Discovery",
+        "evidence": "capa: enumerate processes"
+      }
+    ],
+    "impact_assessment": "LOW",
+    "propagation_methods": [
+      "Process injection"
+    ]
+  },
+  "detection_recommendations": [
+    {
+      "type": "endpoint",
+      "rule": "Alert on CreateRemoteThread / WriteProcessMemory cross-process activity (Sysmon EID 8/10)",
+      "priority": "High"
+    },
+    {
+      "type": "network",
+      "rule": "Block/alert on: http://www.usertrust.com1, 1http://crl.usertrust.com/UTN-USERFirst-Object.crl05, http://ocsp.usertrust.com0",
+      "priority": "Medium"
+    },
+    {
+      "type": "hunting",
+      "rule": "Hunt on imphash fb03d8903ee3eb054f02ed46adaf32c2 across your fleet",
+      "priority": "Low"
+    }
+  ],
+  "confidence_score": 83.7,
+  "limitations": [
+    "Static analysis only - no sandbox/dynamic execution",
+    "Magika - AI File-Type Detection: python module missing: None",
+    "semantics-av (AI engine): 'semantics-av' not found in PATH",
+    "Detect It Easy (packer / compiler ID): 'diec' not found in PATH",
+    "Binwalk (embedded content): 'binwalk' not found in PATH",
+    "VirusTotal Lookup: VT_API_KEY env var not set",
+    "MalwareBazaar Lookup (abuse.ch): ABUSECH_API_KEY env var not set",
+    "AlienVault OTX Lookup: OTX_API_KEY env var not set",
+    "AI Zero-Shot Triage (HuggingFace): python module missing: None",
+    "AI Malicious-URL Classifier (HuggingFace): python module missing: None"
+  ],
+  "file_info": {
+    "name": "capa-source/tests/data/1d8fd13c890060464019c0f07b928b1a.exe_",
+    "path": "capa-source/tests/data/1d8fd13c890060464019c0f07b928b1a.exe_",
+    "size": 17376,
+    "modified": "2026-12-17T17:46:42",
+    "extension": ".exe_",
+    "detected_type": "pe",
+    "magic_bytes": "4d5a90000300000004000000ffff0000",
+    "type": "PE32 executable for MS Windows 5.01 (GUI), Intel i386, 4 sections",
+    "exif": "ExifTool Version Number         : 13.25\nFile Name                       : 1d8fd13c890060464019c0f07b928b1a.exe_\nDirectory                       : /tmp/capa-source/tests/data\nFile Size                       : 17 kB\nFile Modification Date/Time     : 2026:12:17 17:46:42+03:30\nFile Access Date/Time           : 2026:12:17 21:12:21+03:30\nFile Inode Change Date/Time     : 2026:12:17 17:46:42+03:30\nFile Permissions                : -rw-rw-r--\nFile Type                       : Win32 EXE\nFile Type Extension             : exe\nMIME Type                       : application/octet-stream\nMachine Type                    : Intel 386 or later, and compatibles\nTime Stamp                      : 2014:11:07 05:21:45+03:30\nImage File Characteristics      : No relocs, Executable, 32-bit\nPE Type                         : PE32\nLinker Version                  : 10.0\nCode Size                       : 8192\nInitialized Data Size           : 4096\nUninitialized Data Size         : 0\nEntry Point                     : 0x1200\nOS Version                      : 5.1\nImage Version                   : 0.0\nSubsystem Version               : 5.1\nSubsystem                       : Windows GUI\nWarning                         : Error processing PE resources\n",
+    "entropy_avg": 4.782,
+    "entropy_map": [
+      4.06,
+      1.55,
+      0.69,
+      1.53,
+      5.12,
+      5.44,
+      5.23,
+      5.1,
+      4.51,
+      4.96,
+      5.12,
+      4.58,
+      5.04,
+      5.32,
+      5.07,
+      5.35,
+      4.72,
+      5.41,
+      5.09,
+      4.94,
+      5.28,
+      5.27,
+      4.98,
+      4.47,
+      5.17,
+      5.28,
+      5.36,
+      5.36,
+      5.07,
+      5.29,
+      5.33,
+      5.26,
+      5.48,
+      3.0,
+      3.23,
+      3.47,
+      2.9,
+      4.97,
+      5.03,
+      4.21,
+      -0.0,
+      0.44,
+      -0.0,
+      0.11,
+      -0.0,
+      5.05,
+      5.66,
+      7.12,
+      6.25,
+      7.13,
+      6.05,
+      6.78,
+      6.55,
+      6.04,
+      7.06,
+      5.47,
+      7.13,
+      6.07,
+      6.19,
+      6.93,
+      6.35,
+      7.0,
+      6.34,
+      7.11
+    ]
+  },
+  "hashes": {
+    "md5": "1d8fd13c890060464019c0f07b928b1a",
+    "sha1": "1bbcc9ba8d4ce5a1c6ca0c757d826e39619f94c0",
+    "sha256": "6bffe5385dd1321fe5b99dec3f8858be9ff99c8629c1c8d6f414eebaa663a710",
+    "sha512": "d043a6397031426f1f7fe637622ba4793184d96ea82bb17f81cbfcd919b985b557bffcb69183208e3573476f482f6709646a0f2bd97b14f329f8a60702fd4812",
+    "ssdeep": "192:2qjW5C4mN1BGQmrVGYid66LsgUZ6fkjluysjJZyMrj6938LWM1AuU1WEg2lJ8wc:2mCBVG/6DgUzjlvsjJIMC18+/5J8wc",
+    "tlsh": "T163722C429B10D822F7C504FEE6FE48AFEE753A61E39914D7A0D4A4C74994BD3EA30407",
+    "imphash": "fb03d8903ee3eb054f02ed46adaf32c2"
+  },
+  "iocs": {
+    "urls": [
+      "http://www.usertrust.com1",
+      "1http://crl.usertrust.com/UTN-USERFirst-Object.crl05",
+      "http://ocsp.usertrust.com0",
+      "1http://crl.usertrust.com/UTN-USERFirst-Object.crl0t",
+      "1http://crt.usertrust.com/UTNAddTrustObject_CA.crt0%",
+      "https://secure.comodo.net/CPS0A",
+      "0http://crl.comodoca.com/COMODOCodeSigningCA2.crl0r",
+      "0http://crt.comodoca.com/COMODOCodeSigningCA2.crt0$",
+      "http://ocsp.comodoca.com0"
+    ],
+    "ips": [],
+    "domains": [
+      "1http://crl.usertrust.com/UTN-USERFirst-Object.crl05",
+      "1http://crl.usertrust.com/UTN-USERFirst-Object.crl0t",
+      "1http://crt.usertrust.com/UTNAddTrustObject_CA.crt0%",
+      "https://secure.comodo.net/CPS0A",
+      "0http://crl.comodoca.com/COMODOCodeSigningCA2.crl0r",
+      "0http://crt.comodoca.com/COMODOCodeSigningCA2.crt0$"
+    ],
+    "onion": []
+  },
+  "ai": [],
+  "tools": [
+    {
+      "key": "fileinfo",
+      "title": "File Information",
+      "status": "ok",
+      "duration": 0.2608804702758789,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "hashes",
+      "title": "File Hashes",
+      "status": "ok",
+      "duration": 0.0013916492462158203,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "magika",
+      "title": "Magika - AI File-Type Detection",
+      "status": "skipped",
+      "duration": 0.01368403434753418,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ssdeep",
+      "title": "SSDEEP Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0005805492401123047,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "tlsh",
+      "title": "TLSH Fuzzy Hash",
+      "status": "ok",
+      "duration": 0.0004603862762451172,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "strings",
+      "title": "String Extraction & Analysis",
+      "status": "ok",
+      "duration": 0.005644798278808594,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "clamav",
+      "title": "ClamAV Scan",
+      "status": "ok",
+      "duration": 23.821550130844116,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "maldet",
+      "title": "Linux Malware Detect (maldet)",
+      "status": "ok",
+      "duration": 8.453282594680786,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "semantics_av",
+      "title": "semantics-av (AI engine)",
+      "status": "skipped",
+      "duration": 0.002611875534057617,
+      "findings": 0,
+      "note": "'semantics-av' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "yara",
+      "title": "YARA Scan",
+      "status": "ok",
+      "duration": 0.3682839870452881,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pe",
+      "title": "PE Analysis",
+      "status": "ok",
+      "duration": 0.14188194274902344,
+      "findings": 3,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "lief",
+      "title": "LIEF Analysis (ELF / Mach-O)",
+      "status": "skipped",
+      "duration": 0.0002071857452392578,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "die",
+      "title": "Detect It Easy (packer / compiler ID)",
+      "status": "skipped",
+      "duration": 0.0003821849822998047,
+      "findings": 0,
+      "note": "'diec' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "binwalk",
+      "title": "Binwalk (embedded content)",
+      "status": "skipped",
+      "duration": 0.0002434253692626953,
+      "findings": 0,
+      "note": "'binwalk' not found in PATH",
+      "applicable": true
+    },
+    {
+      "key": "oletools",
+      "title": "Office Macro Analysis (oletools)",
+      "status": "skipped",
+      "duration": 0.00013685226440429688,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "pdf",
+      "title": "PDF Structure Analysis",
+      "status": "skipped",
+      "duration": 0.00013828277587890625,
+      "findings": 0,
+      "note": "not applicable to pe files",
+      "applicable": false
+    },
+    {
+      "key": "capa",
+      "title": "CAPA Capability Analysis",
+      "status": "ok",
+      "duration": 17.194780349731445,
+      "findings": 1,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "floss",
+      "title": "FLOSS Obfuscated Strings",
+      "status": "ok",
+      "duration": 28.612919092178345,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "pepper",
+      "title": "Pepper Analysis",
+      "status": "ok",
+      "duration": 1.3899474143981934,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "virustotal",
+      "title": "VirusTotal Lookup",
+      "status": "skipped",
+      "duration": 0.00014448165893554688,
+      "findings": 0,
+      "note": "VT_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "malwarebazaar",
+      "title": "MalwareBazaar Lookup (abuse.ch)",
+      "status": "skipped",
+      "duration": 0.00013566017150878906,
+      "findings": 0,
+      "note": "ABUSECH_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "otx",
+      "title": "AlienVault OTX Lookup",
+      "status": "skipped",
+      "duration": 0.00013709068298339844,
+      "findings": 0,
+      "note": "OTX_API_KEY env var not set",
+      "applicable": true
+    },
+    {
+      "key": "behavior",
+      "title": "File Permission Analysis",
+      "status": "ok",
+      "duration": 0.00016117095947265625,
+      "findings": 0,
+      "note": "",
+      "applicable": true
+    },
+    {
+      "key": "ai_zeroshot",
+      "title": "AI Zero-Shot Triage (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.007586002349853516,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_url",
+      "title": "AI Malicious-URL Classifier (HuggingFace)",
+      "status": "skipped",
+      "duration": 0.009853124618530273,
+      "findings": 0,
+      "note": "python module missing: None",
+      "applicable": true
+    },
+    {
+      "key": "ai_custom",
+      "title": "AI Custom HuggingFace Model",
+      "status": "skipped",
+      "duration": 0.0002999305725097656,
+      "findings": 0,
+      "note": "no --hf-model given",
+      "applicable": false
+    }
+  ],
+  "generated_yara": "import \"hash\"\n\nrule auto_hash_1d8fd13c890060464019_6bffe538\n{\n  meta:\n    description = \"Exact match for 1d8fd13c890060464019c0f07b928b1a.exe_\"\n    sha256 = \"6bffe5385dd1321fe5b99dec3f8858be9ff99c8629c1c8d6f414eebaa663a710\"\n  condition:\n    hash.sha256(0, filesize) == \"6bffe5385dd1321fe5b99dec3f8858be9ff99c8629c1c8d6f414eebaa663a710\"\n}\n",
+  "strings_count": 92,
+  "confidence_factors": {
+    "tool coverage": 55,
+    "corroboration": 100,
+    "signal strength": 100,
+    "false-positive outlook": 80
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "virtual_address": "0x1000",
+      "vsize": 8063,
+      "size": 8192,
+      "entropy": 5.89,
+      "flags": "R-X"
+    },
+    {
+      "name": ".rdata",
+      "virtual_address": "0x3000",
+      "vsize": 1590,
+      "size": 2048,
+      "entropy": 3.93,
+      "flags": "R--"
+    },
+    {
+      "name": ".data",
+      "virtual_address": "0x4000",
+      "vsize": 1124,
+      "size": 512,
+      "entropy": 0.26,
+      "flags": "RW-"
+    },
+    {
+      "name": ".CRT",
+      "virtual_address": "0x5000",
+      "vsize": 4,
+      "size": 512,
+      "entropy": 0.06,
+      "flags": "R--"
+    }
+  ]
+}

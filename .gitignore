@@ -138,3 +138,5 @@ cython_debug/
 .app.py.swp
 *.swp
 Files/
+models/
+models/huggingface/bart-large-mnli/pytorch_model.bin

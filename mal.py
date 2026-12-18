@@ -93,9 +93,9 @@ CONFIG = {
     "STRINGS_MAX_BYTES": 128 * 1024 * 1024,
     "TLSH_MAX_BYTES": 256 * 1024 * 1024,
     "ENABLED": {k: True for k in TOOL_KEYS},
-    "TIMEOUTS": {"clamav": 120, "maldet": 300, "semantics_av": 120, "capa": 300,
-                 "floss": 300, "pepper": 300, "die": 60, "binwalk": 120,
-                 "oletools": 120, "http": 30},
+    "TIMEOUTS": {"clamav": 120, "maldet": 300, "semantics_av": 120, "capa": 600,
+                 "floss": 600, "pepper": 300, "die": 60, "binwalk": 200,
+                 "oletools": 200, "http": 30},
     # Max points one detection *type* may contribute, so noisy categories can't dominate.
     "CATEGORY_CAPS": {
         "antivirus": 12, "yara": 6, "capa": 5, "suspicious_import": 6, "packing": 4,

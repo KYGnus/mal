@@ -1,108 +1,155 @@
 #!/usr/bin/env python
+
 import glob
 import os
 import subprocess
 import sys
-from setuptools.command.build import build
+
 import setuptools
-from pkg_resources import parse_version
-from setuptools import setup, find_packages
+from packaging.version import Version
+from setuptools import find_packages, setup
+from setuptools.command.build import build
 from setuptools.command.install import install
 
-base_dir = os.path.dirname(__file__)
+base_dir = os.path.dirname(os.path.abspath(__file__))
 src_dir = os.path.join(base_dir, "src")
-import sys
+
 sys.path.insert(0, src_dir)
 
-use_system_lib = True
-if os.environ.get("BUILD_LIB") == "1":
-    use_system_lib = False
+# Use the system-installed ssdeep library by default.
+# Set BUILD_LIB=1 to compile the bundled ssdeep library.
+use_system_lib = os.environ.get("BUILD_LIB") != "1"
 
 
 class CFFIBuild(build):
     def finalize_options(self):
         self.distribution.ext_modules = get_ext_modules()
-        build.finalize_options(self)
+        super().finalize_options()
 
 
 class CFFIInstall(install):
     def finalize_options(self):
         self.distribution.ext_modules = get_ext_modules()
-        install.finalize_options(self)
+        super().finalize_options()
 
 
 def build_ssdeep():
+    """Build the bundled ssdeep C library."""
+
+    ssdeep_dir = os.path.join(src_dir, "ssdeep-lib")
+
     returncode = subprocess.call(
-        "(cd src/ssdeep-lib && sh configure && make)",
-        shell=True
+        "sh configure && make",
+        shell=True,
+        cwd=ssdeep_dir
     )
+
     if returncode == 0:
         return
 
-    print("Failed while building ssdeep lib with configure and make.")
-    print("Retry with autoreconf ...")
+    print("Failed while building ssdeep library with configure and make.")
+    print("Retrying with autoreconf...")
 
-    # libtoolize: Install required files for automake
     returncode = subprocess.call(
-        "(cd src/ssdeep-lib && libtoolize && autoreconf --force)",
-        shell=True
+        "libtoolize && autoreconf --force",
+        shell=True,
+        cwd=ssdeep_dir
     )
+
     if returncode != 0:
-        # try harder
         returncode = subprocess.call(
-            "(cd src/ssdeep-lib && automake --add-missing && autoreconf --force)",
-            shell=True
+            "automake --add-missing && autoreconf --force",
+            shell=True,
+            cwd=ssdeep_dir
         )
+
         if returncode != 0:
-            sys.exit("Failed to reconfigure the project build.")
+            sys.exit("Failed to reconfigure the ssdeep project.")
 
     returncode = subprocess.call(
-        "(cd src/ssdeep-lib && sh configure && make)",
-        shell=True
+        "sh configure && make",
+        shell=True,
+        cwd=ssdeep_dir
     )
 
     if returncode != 0:
-        sys.exit("Failed while building ssdeep lib.")
+        sys.exit("Failed while building ssdeep library.")
 
 
 def get_ext_modules():
+    """Configure the CFFI extension module."""
+
     from ssdeep.binding import Binding
+
     if use_system_lib:
         binding = Binding()
     else:
         build_ssdeep()
+
         binding = Binding(
             extra_objects=get_objects(),
-            include_dirs=["./src/ssdeep-lib/"],
+            include_dirs=[
+                os.path.join(src_dir, "ssdeep-lib")
+            ],
             libraries=[]
         )
+
     binding.verify()
-    ext_modules = [
+
+    return [
         binding.ffi.verifier.get_extension()
     ]
-    return ext_modules
 
 
 def get_objects():
-    objects = glob.glob("src/ssdeep-lib/.libs/*.o")
-    if len(objects) > 0:
-        return objects
-    return glob.glob("src/ssdeep-lib/.libs/*.obj")
+    """Find compiled ssdeep object files."""
 
+    object_dir = os.path.join(
+        src_dir,
+        "ssdeep-lib",
+        ".libs"
+    )
+
+    objects = glob.glob(
+        os.path.join(object_dir, "*.o")
+    )
+
+    if objects:
+        return objects
+
+    return glob.glob(
+        os.path.join(object_dir, "*.obj")
+    )
+
+
+# Load package metadata.
 about = {}
-with open(os.path.join(src_dir, "ssdeep", "__about__.py")) as f:
+
+about_file = os.path.join(
+    src_dir,
+    "ssdeep",
+    "__about__.py"
+)
+
+with open(about_file, encoding="utf-8") as f:
     exec(f.read(), about)
 
-with open(os.path.join(base_dir, "README.rst")) as f:
+
+# Read README.
+readme_file = os.path.join(
+    base_dir,
+    "README.rst"
+)
+
+with open(readme_file, encoding="utf-8") as f:
     long_description = f.read()
 
-# On some systems(e.g. Debian 8, CentOS 7) the setuptools package is very old.
-# We try to install an old version of pytest-runner without setuptools_scm dependency.
-# See: https://github.com/pytest-dev/pytest-runner/blob/master/CHANGES.rst
-if parse_version(setuptools.__version__) < parse_version("12"):
-    setup_requires = ["pytest-runner<2.4"]
+
+# Determine setup requirements.
+if Version(setuptools.__version__) < Version("12"):
+    legacy_setup_requires = ["pytest-runner<2.4"]
 else:
-    setup_requires = ["pytest-runner"]
+    legacy_setup_requires = ["pytest-runner"]
 
 
 setup(
@@ -115,7 +162,9 @@ setup(
     url=about["__uri__"],
 
     zip_safe=False,
+
     author=about["__author__"],
+
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Intended Audience :: Developers",
@@ -135,32 +184,51 @@ setup(
         "Programming Language :: Python :: Implementation :: PyPy",
         "Topic :: Software Development :: Libraries :: Python Modules",
     ],
+
     keywords="ssdeep",
+
     install_requires=[
         "cffi>=0.8.6",
         "six>=1.4.1",
     ],
+
     setup_requires=[
         "cffi>=0.8.6",
         "six>=1.4.1",
-    ] + setup_requires,
+        "packaging",
+    ] + legacy_setup_requires,
+
     tests_require=[
         "pytest",
     ],
+
     extras_require={
         "docstest": [
             "doc8",
-            "readme_renderer >= 16.0",
+            "readme_renderer>=16.0",
             "sphinx",
             "sphinx_rtd_theme",
         ],
     },
-    package_dir={'': 'src'},
-    packages=find_packages(where="src", exclude=["_cffi_src", "_cffi_src.*"]),
+
+    package_dir={
+        "": "src"
+    },
+
+    packages=find_packages(
+        where="src",
+        exclude=[
+            "_cffi_src",
+            "_cffi_src.*",
+        ]
+    ),
+
     include_package_data=True,
+
     cmdclass={
         "build": CFFIBuild,
         "install": CFFIInstall,
     },
+
     ext_package="ssdeep",
 )

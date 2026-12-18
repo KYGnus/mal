@@ -5,3 +5,5 @@ capa
 floss
 pepper
 oletools
+yara 
+semantics_av

@@ -68,8 +68,8 @@ MAX_MB = int(os.getenv("WEB_MAX_MB", "200"))
 WORKERS = max(1, int(os.getenv("WEB_WORKERS", "1")))
 RETENTION_H = float(os.getenv("WEB_RETENTION_HOURS", "24"))
 WEB_USER, WEB_PASS = os.getenv("WEB_USER", ""), os.getenv("WEB_PASS", "")
-DATA_DIR = Path(os.getenv("WEB_DATA_DIR", "./scan_web_data")).resolve()
-UPLOAD_DIR, RESULT_DIR, LOG_DIR = DATA_DIR / "uploads", DATA_DIR / "results", DATA_DIR / "logs"
+DATA_DIR = Path(os.getenv("WEB_DATA_DIR", "/tmp/KYGnusAV_scan_web_data")).resolve()
+UPLOAD_DIR, RESULT_DIR, LOG_DIR = DATA_DIR / "/tmp/KYGnusAV_uploads", DATA_DIR / "results", DATA_DIR / "logs"
 for _d in (UPLOAD_DIR, RESULT_DIR, LOG_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 

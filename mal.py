@@ -1704,7 +1704,7 @@ def main():
     ap.add_argument("-s", "--silent", action="store_true", help="only print the final report")
     ap.add_argument("-o", "--output", help="write JSON results here")
     ap.add_argument("--html", help="save the report as HTML (multiple files get a hash suffix)")
-    ap.add_argument("--log-dir", default="./scan_logs", help="directory for per-scan log files")
+    ap.add_argument("--log-dir", default="/tmp/KYGnusAV_scan_logs", help="directory for per-scan log files")
     ap.add_argument("--skip", default="", help=f"comma-separated tools to skip: {','.join(TOOL_KEYS)}")
     ap.add_argument("--only", default="", help="run only these tools (core steps always run)")
     ap.add_argument("--list-tools", action="store_true", help="list tool keys and exit")

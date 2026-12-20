@@ -7,10 +7,10 @@ KYGnusAV is a Python-based malware analysis application designed to inspect susp
 It brings together static file analysis, signature-based detection, YARA rules, executable inspection, string extraction, and threat-analysis utilities to help security researchers and system administrators investigate potentially malicious files.
 
 
-![image1](./screenshot/1.png)
-![image2](./screenshot/1.png)
-![image3](./screenshot/1.png)
-![image4](./screenshot/1.png)
+![image1](./screenshots/1.png)
+![image2](./screenshots/1.png)
+![image3](./screenshots/1.png)
+![image4](./screenshots/1.png)
 
 
 **Analyze files. Extract indicators. Understand suspicious behavior.**

@@ -8,9 +8,9 @@ It brings together static file analysis, signature-based detection, YARA rules, 
 
 
 ![image1](./screenshots/1.png)
-![image2](./screenshots/1.png)
-![image3](./screenshots/1.png)
-![image4](./screenshots/1.png)
+![image2](./screenshots/2.png)
+![image3](./screenshots/3.png)
+![image4](./screenshots/4.png)
 
 
 **Analyze files. Extract indicators. Understand suspicious behavior.**
@@ -598,28 +598,6 @@ Known considerations include:
 
 ---
 
-## Roadmap
-
-Potential areas of development include:
-
-- [ ] Improved analysis result correlation.
-- [ ] Unified IOC extraction and export.
-- [ ] JSON and HTML investigation reports.
-- [ ] Improved detection confidence and severity classification.
-- [ ] Better CAPA and FLOSS execution management.
-- [ ] Portable external-tool management.
-- [ ] Improved analysis history.
-- [ ] Additional file format support.
-- [ ] Local machine-learning analysis.
-- [ ] Improved YARA rule management.
-- [ ] Debian package distribution.
-- [ ] AppImage distribution.
-- [ ] Improved sandbox integration.
-
-Roadmap items are development goals and do not necessarily represent implemented features.
-
----
-
 ## Contributing
 
 Contributions, bug reports, suggestions, and security improvements are welcome.
@@ -686,7 +664,6 @@ Users are responsible for ensuring that their analysis activities comply with ap
 
 - GitHub: https://github.com/KYGnus
 - KYGnus: https://kygnus.github.io/
-- Docker Hub: https://hub.docker.com/u/kygnus
 - Telegram: https://t.me/KYGnus
 - Contact: kygnus.co@proton.me
 

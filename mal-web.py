@@ -59,6 +59,9 @@ try:
 except ImportError:
     sys.exit("enhanced_malware_analyzer.py must be in the same folder as web_gui.py")
 
+
+
+
 # --------------------------------------------------------------------------- #
 # Settings
 # --------------------------------------------------------------------------- #
@@ -934,7 +937,12 @@ def main():
     print(f"\n  🔬 Malware Analyzer Web GUI → http://{a.host}:{a.port}   "
           f"(workers={WORKERS}, max upload={MAX_MB} MB, auth={'on' if WEB_USER else 'off'}, "
           f"dir_paths={'on' if ALLOW_DIR_PATHS else 'off'})\n")
+    import watcher
+    watcher.register(sys.modules[__name__])
+    import uploader
+    uploader.register(sys.modules[__name__])
     app.run(host=a.host, port=a.port, threaded=True)
+    
 
 
 if __name__ == "__main__":
